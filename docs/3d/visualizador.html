@@ -29,8 +29,9 @@
 <body>
 <canvas id="c"></canvas>
 <header>
-  <h1>Placa LiveSafe v1.0</h1>
-  <p>160 × 100 mm, 4 camadas. Arraste para girar, role para aproximar. Projeto de Marcos Silva dos Santos (MarcosObel).</p>
+  <h1 id="tit">Placa LiveSafe v1.0</h1>
+  <p><span id="sub">160 × 100 mm, 4 camadas.</span> Arraste para girar, role para aproximar. Projeto de Marcos Silva dos Santos (MarcosObel).
+  <a id="outra" href="?placa=livesafe-lite">Ver a LiveSafe Lite</a></p>
 </header>
 <div class="bar">
   <button id="bTopo">Topo</button>
@@ -44,6 +45,17 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const render = location.search.includes('render');
+const PLACAS = {
+  'livesafe-placa': ['Placa LiveSafe v1.0', '160 × 100 mm, 4 camadas.', 'livesafe-lite', 'Ver a LiveSafe Lite'],
+  'livesafe-lite': ['LiveSafe Lite v1.0', '65 × 56,5 mm (HAT do Raspberry Pi 4), 2 camadas, só furo passante.',
+                    'livesafe-placa', 'Ver a placa LiveSafe completa'],
+};
+const placa = PLACAS[new URLSearchParams(location.search).get('placa')] ? new URLSearchParams(location.search).get('placa') : 'livesafe-placa';
+document.getElementById('tit').textContent = PLACAS[placa][0];
+document.getElementById('sub').textContent = PLACAS[placa][1];
+document.getElementById('outra').href = '?placa=' + PLACAS[placa][2];
+document.getElementById('outra').textContent = PLACAS[placa][3];
+document.title = PLACAS[placa][0] + ' em 3D';
 if (render) document.body.classList.add('render');
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -79,7 +91,7 @@ window.__componentes = (on) => {
 };
 window.__vista = view;
 
-new GLTFLoader().load('modelos/livesafe-placa.glb', (g) => {
+new GLTFLoader().load(`modelos/${placa}.glb`, (g) => {
   model = g.scene; scene.add(model);
   model.traverse(o => {
     if (o.isMesh && !/superficie|PCB/.test(o.name)) comps.push(o);
@@ -87,7 +99,7 @@ new GLTFLoader().load('modelos/livesafe-placa.glb', (g) => {
   const box = new THREE.Box3().setFromObject(model);
   box.getCenter(center); size = box.getSize(new THREE.Vector3()).length() * 0.62;
   view(location.hash === '#topo' ? 'topo' : 'iso');
-  window.__pronto = 'livesafe-placa';
+  window.__pronto = placa;
 });
 document.getElementById('bTopo').onclick = () => view('topo');
 document.getElementById('bIso').onclick = () => view('iso');

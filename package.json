@@ -1,6 +1,6 @@
 {
   "name": "livesafe-monitor",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "Monitor de sinal de vídeo e áudio (congelamento, tela preta, silêncio, perda de sinal) com alarmes SNMP — feito para rodar leve no Raspberry Pi",
   "main": "src/index.js",
   "bin": {

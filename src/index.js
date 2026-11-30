@@ -12,6 +12,7 @@ const { createSetup } = require('./setup');
 const { createInstaller } = require('./installer');
 const encoder = require('./encoder');
 const system = require('./system');
+const lite = require('./lite');
 const { logger, setLevel } = require('./log');
 
 const VERSION = require('../package.json').version;
@@ -61,6 +62,9 @@ async function main() {
   const events = new EventStore(cfg.events);
   const traps = new Traps(cfg.snmp.traps);
   const agent = new Agent(cfg.snmp.agent, VERSION);
+  // LiveSafe Lite: LEDs de painel (OK / ALARME / STREAMING) seguem o estado dos canais locais.
+  const panel = cfg.role === 'edge' ? lite.createPanel(cfg.lite) : null;
+  if (panel) log.info('placa LiveSafe Lite: LEDs de painel ativos');
   let sys = system.snapshot();
   let lastTickAt = Date.now();
 
@@ -150,7 +154,9 @@ async function main() {
     for (const ch of channels) ch.tick(now);
     for (const s of sites) s.tick(now);
     sys = system.snapshot();
-    if (channels.length) agent.update(channels.map((c) => c.status(now)));
+    const st = channels.length || panel ? channels.map((c) => c.status(now)) : null;
+    if (channels.length) agent.update(st);
+    if (panel) panel.update(st, now);
   }, 1000);
 
   // Estado ao vivo para a GUI e para o central — só quando há alguém ouvindo.
@@ -167,6 +173,7 @@ async function main() {
     clearInterval(live);
     for (const s of sites) s.stop();
     await Promise.all(channels.map((c) => c.stop()));
+    if (panel) panel.off();
     await web.close();
     traps.close();
     agent.close();

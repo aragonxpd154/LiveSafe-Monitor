@@ -390,15 +390,34 @@ def write_all(board, outdir):
     return uuids, [f for _, f, _, _ in files]
 
 
+ROOT_PLACA = {
+    'title': 'Placa LiveSafe v1.0 - esquema elétrico',
+    'intro': 'Monitoração de sinal de TV e rádio nos abrigos: RF ISDB-Tb, HDMI e ASI num Raspberry Pi CM4 rodando o '
+             'LiveSafe Monitor.',
+    'rails': ['+12V_IN -> PTC 2 A -> TVS SMBJ18A -> P-MOSFET (inversão) -> +12V',
+              '+12V -> LMR33630 -> +5V (CM4, relés, USB-A, ponte DDC)',
+              '+12V -> LMR33630 -> +3V3 (pontes, RF, ASI, hub, FX2LP)',
+              '+5V -> TLV62569 -> +1V2 (núcleo do Si2183 e do GS2961A)',
+              '+3V3 -> TLV73325/TLV73312 -> +2V5_TC/+1V2_TC (TC358743); TLV73318 -> +1V8_TUN (Si2141); '
+              'TLV73312 -> ASI_1V2A (PLL do GS2961A)',
+              'CM4_3V3: saída de 3,3 V do CM4, referência dos GPIO (GPIO_VREF), LEDs do RJ45 e do painel'],
+    'buses_title': 'Barramentos do CM4',
+    'buses': ['I2C0 (GPIO44/45): TC358743 0x0F, RTC PCF85063A 0x51, ventoinha EMC2301 0x2F',
+              'I2C1 (GPIO2/3): Si2183 0x64 -> (I2C mestre do demodulador) -> Si2141 0x60',
+              'SPI0 (GPIO8-11): GS2961A (GSPI); CSI-2 CAM1 (4 vias): TC358743; I2S (GPIO18-20): áudio do HDMI',
+              'USB 2.0: FSUSB42 -> hub USB2514B -> FX2LP #1 (TS RF), FX2LP #2 (ASI), USB-A; USB-C de serviço (rpiboot)'],
+}
+
+
 def _write_root(board, outdir, root, files):
     W, H = 420, 297
     items = []
     t = lambda s, x, y, size=1.6, b=False: items.append(
         f'(text "{esc(s)}" (at {_f(x)} {_f(y)} 0) (effects (font (size {size} {size}){" bold" if b else ""}) '
         f'(justify left top)) (uuid {U()}))')
-    t('Placa LiveSafe v1.0 - esquema elétrico', 20, 12, 4, True)
-    t('Monitoração de sinal de TV e rádio nos abrigos: RF ISDB-Tb, HDMI e ASI num Raspberry Pi CM4 rodando o '
-      'LiveSafe Monitor.', 20, 21, 1.8)
+    info = getattr(board, 'root', None) or ROOT_PLACA
+    t(info['title'], 20, 12, 4, True)
+    t(info['intro'], 20, 21, 1.8)
     t(f'Projeto e PCB: {AUTHOR} ({NICK}) - {REPO}', 20, 26, 1.8)
     bw, bh, gap = 88, 26, 10
     for k, (s, fname, suid, page) in enumerate(files):
@@ -415,25 +434,16 @@ def _write_root(board, outdir, root, files):
         t(_wrap(s.desc, 62)[:400] + ('...' if len(s.desc) > 400 else ''), x + 2, y + 2, 1.27)
     y0 = 40 + 2 * (bh + 22) + 4
     t('Trilhos de alimentação', 20, y0, 2.2, True)
-    rails = ['+12V_IN -> PTC 2 A -> TVS SMBJ18A -> P-MOSFET (inversão) -> +12V',
-             '+12V -> LMR33630 -> +5V (CM4, relés, USB-A, ponte DDC)',
-             '+12V -> LMR33630 -> +3V3 (pontes, RF, ASI, hub, FX2LP)',
-             '+5V -> TLV62569 -> +1V2 (núcleo do Si2183 e do GS2961A)',
-             '+3V3 -> TLV73325/TLV73312 -> +2V5_TC/+1V2_TC (TC358743); TLV73318 -> +1V8_TUN (Si2141); '
-             'TLV73312 -> ASI_1V2A (PLL do GS2961A)',
-             'CM4_3V3: saída de 3,3 V do CM4, referência dos GPIO (GPIO_VREF), LEDs do RJ45 e do painel']
+    rails = info['rails']
     for k, r in enumerate(rails):
         t('- ' + r, 22, y0 + 5 + k * 3.4, 1.6)
     y1 = y0 + 5 + len(rails) * 3.4 + 5
-    t('Barramentos do CM4', 20, y1, 2.2, True)
-    bus = ['I2C0 (GPIO44/45): TC358743 0x0F, RTC PCF85063A 0x51, ventoinha EMC2301 0x2F',
-           'I2C1 (GPIO2/3): Si2183 0x64 -> (I2C mestre do demodulador) -> Si2141 0x60',
-           'SPI0 (GPIO8-11): GS2961A (GSPI); CSI-2 CAM1 (4 vias): TC358743; I2S (GPIO18-20): áudio do HDMI',
-           'USB 2.0: FSUSB42 -> hub USB2514B -> FX2LP #1 (TS RF), FX2LP #2 (ASI), USB-A; USB-C de serviço (rpiboot)']
+    t(info.get('buses_title', 'Barramentos e sinais'), 20, y1, 2.2, True)
+    bus = info['buses']
     for k, r in enumerate(bus):
         t('- ' + r, 22, y1 + 5 + k * 3.4, 1.6)
     o = ['(kicad_sch (version 20230121) (generator eeschema)', f'(uuid {root})', f'(paper "A3")',
-         '(title_block', '(title "Placa LiveSafe v1.0")', f'(date "{DATE}")', f'(rev "{board.rev}")',
+         '(title_block', f'(title "{board.title} v{board.rev}")', f'(date "{DATE}")', f'(rev "{board.rev}")',
          f'(company "{COMPANY}")', f'(comment 1 "Projeto e PCB: {AUTHOR} ({NICK})")', f'(comment 2 "{REPO}")',
          '(comment 3 "Licença CERN-OHL-S-2.0 - gerado por tools/gerador-kicad")', '(comment 4 "Folha 1: índice")', ')',
          '(lib_symbols)']

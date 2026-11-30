@@ -8,6 +8,10 @@ Monitoração de sinal de TV e rádio para rodar em Raspberry Pi. Cada Pi fica n
 > Raspberry Pi CM4 que recebe **RF ISDB-Tb, HDMI e ASI** direto, sem receptor e sem placa de captura USB, com
 > relés e entradas para a remota do abrigo. Esquemático, PCB de 4 camadas e arquivos prontos para a JLCPCB.
 > Veja [Placa LiveSafe](#placa-livesafe-hardware).
+>
+> **Novo: LiveSafe Lite.** A versão econômica: uma placa de 65 × 56 mm que encaixa no GPIO do Raspberry Pi 4,
+> com captura HDMI interna (módulo TC358743 no conector CAMERA), entrada de 12 V, LEDs de painel e ventoinha —
+> **só componentes de furo passante**, de loja de eletrônica comum. Veja [LiveSafe Lite](#livesafe-lite-hardware-econômico).
 
 ## O que ele detecta
 
@@ -163,6 +167,23 @@ As placas baratas com chip MS2109 entregam MJPEG e aparecem como duas entradas: 
 }
 ```
 
+### Canal com a LiveSafe Lite (HDMI interno)
+
+Com a [LiveSafe Lite](#livesafe-lite-hardware-econômico), a captura é pelo módulo TC358743 no conector CAMERA. O
+LiveSafe monta a entrada sozinho, grava o EDID e acompanha o formato que chega pelo HDMI:
+
+```json
+{
+  "id": "hdmi",
+  "name": "Receptor TV Gazeta (HDMI, LiveSafe Lite)",
+  "capture": "tc358743",
+  "device": "/dev/video0",
+  "audioDevice": "hw:CARD=tc358743,DEV=0"
+}
+```
+
+Exemplo completo em [`config.lite.example.json`](config.lite.example.json); detalhes em [docs/09](docs/09-livesafe-lite.md).
+
 Outras entradas que o ffmpeg abre também servem, com `"url"` no lugar de `inputArgs`: `udp://@239.10.10.1:1234` (IRD), `rtsp://…`, `http://…`. Para escolher um serviço dentro de um transport stream com vários programas, use por exemplo `"videoStream": "0:p:57345:v:0"`. Rádio só com áudio: `"video": false`.
 
 ### Servidor central
@@ -233,6 +254,36 @@ snmpwalk -v2c -c public <ip-do-pi>:1161 1.3.6.1.4.1.53864
 ```
 
 Gera um sinal em loop com trechos de imagem normal, congelada, preta e silêncio. Aponte um canal para `udp://127.0.0.1:5000` e acompanhe os alarmes. Parar o script testa o "sem sinal". Testes automáticos: `npm test`.
+
+## LiveSafe Lite (hardware econômico)
+
+<p align="center">
+<img alt="LiveSafe Lite em 3D" src="docs/imagens/3d/lite-3d.png" width="720">
+</p>
+
+Placa de expansão (formato HAT, 65 × 56,5 mm, 2 camadas) para o Raspberry Pi 4 que já roda o LiveSafe. Ela
+recebe o HDMI do conversor/receptor por um **módulo de captura TC358743** ligado no conector CAMERA do Pi (vídeo
+CSI-2 + áudio I2S) e acrescenta:
+
+- entrada de **12 V** (9 a 18 V) com fusível, proteção contra inversão e surto, e regulador LM2576 de 5 V / 3 A
+  que alimenta o Pi pelo GPIO;
+- **LEDs de painel**: energia, OK, alarme e streaming, acionados pelo próprio LiveSafe;
+- **ventoinha de 12 V**, ligada pelo Linux conforme a temperatura;
+- só componentes de **furo passante**, comprados em loja de eletrônica no Brasil e soldados à mão.
+
+| Etapa | Situação |
+|---|---|
+| Esquemático (3 folhas, netlist conferida pelo KiCad) | ✅ [PDF](hardware/esquema-eletrico-lite.pdf) |
+| PCB 2 camadas 65 × 56,5 mm — **DRC limpo (0 erros, 0 ligações pendentes)** | ✅ [docs/09](docs/09-livesafe-lite.md) |
+| Gerber, lista de compras, PDFs, STEP e imagens 3D | ✅ `hardware/fabricacao/livesafe-lite/` |
+| Suporte no software (captura TC358743, EDID, LEDs, ventoinha, instalador) | ✅ versão 5.1.0 |
+| Primeira placa montada e testada | ⏳ |
+
+Para fabricar, envie `hardware/fabricacao/livesafe-lite/livesafe-lite-gerber.zip` (2 camadas, 1,6 mm, HASL) e
+compre os itens de [`lista-de-compras.csv`](hardware/fabricacao/livesafe-lite/lista-de-compras.csv). Montagem,
+primeiros testes, instalação no Pi e os pontos a conferir antes de fabricar estão em
+[docs/09](docs/09-livesafe-lite.md). O [visualizador 3D](docs/3d/visualizador.html?placa=livesafe-lite) também
+abre a Lite.
 
 ## Placa LiveSafe (hardware)
 
@@ -341,14 +392,15 @@ src/
   snmp.js       traps e agente SNMP
   web.js        servidor HTTP, SSE, HLS e proxy
   events.js     histórico de ocorrências
-  system.js     temperatura, CPU e memória do host
+  system.js     temperatura, CPU, memória e ventoinha do host
+  lite.js       LiveSafe Lite: captura TC358743 (EDID e formato do HDMI), LEDs de painel, ventoinha
 public/         painel, player e assistente (sem dependências externas)
-deploy/         instalação sem perguntas, serviço systemd e vigia (watchdog)
+deploy/         instalação sem perguntas, serviço systemd e vigia (watchdog); lite/ = preparo do Pi para a Lite
 scripts/        descoberta de placas, sinal de teste e geração dos pacotes
 legacy/         versões 1 a 4, só para consulta
 
-hardware/       Placa LiveSafe: projeto KiCad, esquema em PDF e arquivos de fabricação (JLCPCB)
-docs/           documentação da placa (01 a 08), imagens e visualizador 3D
+hardware/       Placa LiveSafe e LiveSafe Lite: projetos KiCad, esquemas em PDF e arquivos de fabricação
+docs/           documentação da placa (01 a 08), da Lite (09), imagens e visualizador 3D
 tools/          gerador da placa por código (KiCad + Freerouting) e scripts das imagens
 ref/            pinagens conferidas nos datasheets e referências de terceiros
 ```
@@ -357,8 +409,8 @@ ref/            pinagens conferidas nos datasheets e referências de terceiros
 
 A versão 5 reescreve o projeto. As versões anteriores dependiam de uma aba do navegador aberta (v1/v2) ou do Windows com DirectShow (v3), e o painel vinha de outro projeto, com bibliotecas carregadas de CDNs que já saíram do ar. O código antigo está em [`legacy/`](legacy/), sem os executáveis do ffmpeg para Windows que ocupavam cerca de 500 MB do repositório.
 
-Em novembro de 2026 entrou a **Placa LiveSafe** (revisão 1.0 do hardware), descrita acima e no
-[CHANGELOG](CHANGELOG.md).
+Em novembro de 2026 entraram a **Placa LiveSafe** (revisão 1.0 do hardware) e a **LiveSafe Lite** (versão
+econômica, só furo passante), com o software 5.1.0 — descritas acima e no [CHANGELOG](CHANGELOG.md).
 
 ## Autor
 

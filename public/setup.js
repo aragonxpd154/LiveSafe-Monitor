@@ -78,10 +78,16 @@
   function fromModel(m, prev) {
     if (m.kind === 'manual') return { ...m.raw, name: m.name };
     const keep = {};
-    const skip = ['id', 'name', 'url', 'inputArgs', 'inputOptions', 'video', 'audio', 'videoStream', 'audioStream', 'ui'];
+    const skip = ['id', 'name', 'url', 'inputArgs', 'inputOptions', 'video', 'audio', 'videoStream', 'audioStream', 'ui', 'capture', 'device', 'audioDevice'];
     for (const [k, v] of Object.entries(prev || {})) if (!skip.includes(k)) keep[k] = v;
     if (m.kind === 'url') {
       return { ...keep, id: m.id, name: m.name, url: m.url, video: !!m.video, audio: !!m.audio, ui: { kind: 'url', url: m.url, video: !!m.video, audio: !!m.audio } };
+    }
+    const dev = ((info.devices && info.devices.video) || []).find((v) => v.path === m.device);
+    if ((dev && dev.kind === 'tc358743') || m.capture === 'tc358743') {
+      // LiveSafe Lite: o servidor monta a entrada e ajusta o TC358743 ao formato que chega pelo HDMI.
+      return { ...keep, id: m.id, name: m.name, capture: 'tc358743', device: m.device, audioDevice: m.alsa || null, video: true, audio: !!m.alsa,
+        ui: { kind: 'device', capture: 'tc358743', device: m.device, format: 'uyvy422', width: m.width, height: m.height, fps: m.fps, alsa: m.alsa || '' } };
     }
     const args = ['-thread_queue_size', '1024', '-f', 'v4l2', '-input_format', m.format, '-video_size', `${m.width}x${m.height}`, '-framerate', String(m.fps), '-i', m.device];
     const out = { ...keep, id: m.id, name: m.name, video: true, videoStream: '0:v:0' };

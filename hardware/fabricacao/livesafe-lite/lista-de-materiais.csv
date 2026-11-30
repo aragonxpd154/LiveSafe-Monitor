@@ -1,0 +1,32 @@
+Referência,Valor,Footprint,Fabricante,Código,X (mm),Y (mm),Rotação,Face
+C1,470uF 35V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,,,45.50,11.75,0,cima
+C2,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,,,56.50,15.00,-90,cima
+C3,1000uF 10V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,,,25.00,32.00,180,cima
+C4,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,,,14.00,30.00,-90,cima
+D1,1N5822,Diode_THT:D_DO-201AD_P12.70mm_Horizontal,,,40.00,11.75,180,cima
+D2,P6KE18A,Diode_THT:D_DO-15_P10.16mm_Horizontal,,,61.50,14.50,-90,cima
+D3,1N5822,Diode_THT:D_DO-201AD_P12.70mm_Horizontal,,,41.00,22.00,180,cima
+D4,verde (energia),LED_THT:LED_D3.0mm,,,9.00,52.00,0,cima
+D5,verde (OK),LED_THT:LED_D3.0mm,,,15.50,52.00,0,cima
+D6,vermelho (alarme),LED_THT:LED_D3.0mm,,,22.00,52.00,0,cima
+D7,amarelo (streaming),LED_THT:LED_D3.0mm,,,28.50,52.00,0,cima
+D8,1N4148,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal,,,56.30,28.00,-90,cima
+F1,"2,5 A retardo",Fuse:Fuseholder_Clip-5x20mm_Littelfuse_100_Inline_P20.50x4.60mm_D1.30mm_Horizontal,,,3.00,11.75,0,cima
+F2,3 A,Fuse:Fuse_Bourns_MF-RG300,,,12.50,21.00,0,cima
+H1,"M2,5",MountingHole:MountingHole_2.7mm_M2.5_Pad,,,3.50,3.50,0,cima
+H2,"M2,5",MountingHole:MountingHole_2.7mm_M2.5_Pad,,,61.50,3.50,0,cima
+H3,"M2,5",MountingHole:MountingHole_2.7mm_M2.5_Pad,,,3.50,53.00,0,cima
+H4,"M2,5",MountingHole:MountingHole_2.7mm_M2.5_Pad,,,61.50,53.00,0,cima
+J1,12 V,TerminalBlock:TerminalBlock_bornier-2_P5.08mm,,"Borne KRE 2 vias 5,08 mm",5.00,24.08,90,cima
+J2,Raspberry Pi GPIO,Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical,,"Barra fêmea 2x20 2,54 mm",8.37,4.77,-90,baixo
+J3,I2S,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,,"Barra de pinos 1x4 2,54 mm",40.00,52.00,90,cima
+J4,Ventoinha 12 V,Connector_Molex:Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical,,"Conector KK 2 vias 2,54 mm",61.40,30.00,-90,cima
+L1,100uH 3A,Inductor_THT:L_Radial_D12.0mm_P10.00mm_Neosid_SD12_style1,,,40.00,32.00,180,cima
+Q1,BC337,Package_TO_SOT_THT:TO-92_Inline_Wide,,BC337,58.00,39.50,0,cima
+R1,1k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,8.50,42.60,0,cima
+R2,330,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,20.00,42.60,0,cima
+R3,330,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,8.50,46.40,0,cima
+R4,330,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,20.00,46.40,0,cima
+R5,470,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,55.50,44.00,0,cima
+R6,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,50.50,48.50,0,cima
+U1,LM2576T-5.0,Package_TO_SOT_THT:TO-220-5_P3.4x3.8mm_StaggerOdd_Lead7.13mm_TabDown,Texas Instruments / onsemi,LM2576T-5.0,52.00,20.00,180,cima

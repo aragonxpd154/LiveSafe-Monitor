@@ -59,6 +59,7 @@
     if (!y) return [];
     const items = [['', `<b>${esc(y.model.replace(/ Model /, ' ').replace(/ Rev [\d.]+$/, ''))}</b>`]];
     if (y.tempC !== null) items.push([y.tempC >= 80 ? 'very-hot' : y.tempC >= 70 ? 'hot' : '', `Temperatura <b>${nf1.format(y.tempC)} °C</b>`]);
+    if (y.fan === true || y.fan === false) items.push(['', `Ventoinha <b>${y.fan ? 'ligada' : 'desligada'}</b>`]);
     items.push([y.cpuPct >= 85 ? 'hot' : '', `CPU <b>${nf0.format(y.cpuPct)} %</b>`]);
     items.push([y.memUsed / y.memTotal > 0.9 ? 'hot' : '', `Memória <b>${bytes(y.memUsed)}</b> de ${bytes(y.memTotal)}`]);
     items.push(['', `No ar há <b>${duration(y.appUptime)}</b>`]);

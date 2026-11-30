@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('fs');
 const os = require('os');
+const { fanState } = require('./lite');
 
 // Saúde do host (pensado para o Raspberry Pi, mas funciona em qualquer Linux).
 let lastCpu = cpuTimes();
@@ -61,6 +62,7 @@ function snapshot() {
     load: os.loadavg().map((l) => Math.round(l * 100) / 100),
     cores: os.cpus().length,
     tempC: cpuTemp(),
+    fan: fanState(), // ventoinha da LiveSafe Lite (dtoverlay=gpio-fan): true/false, ou null sem ventoinha
     memTotal: total,
     memUsed: total - avail,
     rss: process.memoryUsage().rss,

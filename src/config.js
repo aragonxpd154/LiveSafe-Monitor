@@ -2,6 +2,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const lite = require('./lite');
 
 // Valores padrão. Tudo pode ser sobrescrito no config.json, e os blocos de
 // detecção (freeze/black/silence/...) também podem ser sobrescritos por canal.
@@ -25,6 +26,8 @@ const DEFAULTS = {
     agent: { enabled: false, address: '0.0.0.0', port: 1161, community: 'public' },
   },
   events: { file: 'data/events.jsonl', maxBytes: 1024 * 1024, memory: 500 },
+  // Placa LiveSafe Lite (HAT do Pi 4): LEDs de painel e ventoinha. "auto" liga sozinho se a placa for achada.
+  lite: { enabled: 'auto' },
   defaults: {
     analysis: { fps: 5, width: 160, height: 90 },
     preview: { enabled: true, fps: 1, width: 480, quality: 8 },
@@ -93,7 +96,18 @@ function normalizeChannel(raw, i, defaults) {
   ch.videoStream = String(raw.videoStream || '0:v:0');
   ch.audioStream = String(raw.audioStream || '0:a:0');
 
-  if (Array.isArray(raw.inputArgs) && raw.inputArgs.length) {
+  if (raw.capture !== undefined && raw.capture !== null && raw.capture !== '') {
+    // Captura HDMI interna da LiveSafe Lite: módulo TC358743 no conector CAMERA + áudio I2S.
+    if (raw.capture !== 'tc358743') throw new Error(`${where}.capture: só "tc358743" é aceito (recebido: ${JSON.stringify(raw.capture)})`);
+    ch.capture = 'tc358743';
+    ch.device = String(raw.device || '/dev/video0');
+    if (!/^\/dev\/video\d+$/.test(ch.device)) throw new Error(`${where}.device inválido (ex.: "/dev/video0")`);
+    ch.audioDevice = raw.audioDevice === undefined ? 'hw:CARD=tc358743,DEV=0' : raw.audioDevice ? String(raw.audioDevice) : null;
+    if (!ch.audioDevice) ch.audio = false;
+    ch.inputArgs = lite.inputArgs(ch.device, ch.audio ? ch.audioDevice : null);
+    ch.videoStream = '0:v:0';
+    ch.audioStream = '1:a:0';
+  } else if (Array.isArray(raw.inputArgs) && raw.inputArgs.length) {
     ch.inputArgs = raw.inputArgs.map(String);
     if (!ch.inputArgs.includes('-i')) throw new Error(`${where}.inputArgs precisa conter "-i"`);
   } else if (typeof raw.url === 'string' && raw.url) {

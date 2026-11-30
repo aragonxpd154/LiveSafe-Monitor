@@ -1,0 +1,32 @@
+Qtd,Item (como pedir na loja),Referências na placa,Observação
+1,"Capacitor eletrolítico 470 µF × 35 V (10 mm, passo 5 mm)",C1,Pode ser 25 V.
+2,Capacitor cerâmico disco 100 nF (104) × 50 V,C2 C4,Passo 5 mm.
+1,"Capacitor eletrolítico 1000 µF × 10 V baixa ESR (10 mm, passo 5 mm)",C3,Pode ser 16 V se couber no diâmetro de 10 mm.
+2,Diodo Schottky 1N5822 (3 A / 40 V),D1 D3,"Também serve SR340, SB340 ou 1N5821."
+1,"Diodo TVS P6KE18A (unidirecional, 600 W)",D2,Supressor de surto na entrada de 12 V.
+2,LED 3 mm verde difuso,D4 D5,Terminal longo = anodo (+).
+1,LED 3 mm vermelho difuso,D6,Terminal longo = anodo (+).
+1,LED 3 mm amarelo difuso,D7,Terminal longo = anodo (+).
+1,Diodo 1N4148,D8,Roda livre da ventoinha. Serve 1N4007.
+1,"Fusível de vidro 5×20 mm 2,5 A retardado (T2,5A) + par de clipes porta-fusível de PCI",F1,Os clipes são soldados na placa.
+1,Fusível rearmável PTC 3 A (RXEF300 / MF-R300),F2,Protege os 5 V do Raspberry Pi.
+1,"Borne KRE de 2 vias (passo 5,08 mm)",J1,Entrada de 12 V.
+1,"Barra de pinos fêmea 2×20 (passo 2,54 mm, 180°)",J2,"Montada EMBAIXO da placa. Com dissipador no Pi, use a versão ""stacking"" (pinos longos)."
+1,"Barra de pinos macho 1×4 (passo 2,54 mm, 180°)",J3,Áudio I2S do módulo de captura.
+1,"Conector KK/Molex 2 vias macho 90° ou 180° (passo 2,54 mm)",J4,Ou solde os fios direto.
+1,"Indutor radial 100 µH × 3 A (diâmetro até 12 mm, passo 10 mm)",L1,"Tipo ""choque"" de núcleo de ferrite. Não use indutor de corrente baixa (esquenta e satura)."
+1,Transistor NPN BC337 (TO-92),Q1,Pinagem C-B-E. Serve BC337-25/-40; não use BC547 com ventoinha acima de 100 mA.
+1,Resistor 1k Ω 1/4 W (5% ou 1%),R1,
+3,Resistor 330 Ω 1/4 W (5% ou 1%),R2 R3 R4,
+1,Resistor 470 Ω 1/4 W (5% ou 1%),R5,
+1,Resistor 10k Ω 1/4 W (5% ou 1%),R6,
+1,"Regulador LM2576T-5.0 (TO-220, 5 pinos)",U1,Versão fixa de 5 V. Serve o LM2596T-5.0 (mesma pinagem).
+
+Qtd,Fora da placa,,Observação
+1,Módulo de captura HDMI -> CSI-2 com TC358743 e saída de áudio I2S (ex.: Geekworm C790),,Liga no conector CAMERA do Pi pelo cabo flat de 15 vias. Módulo sem I2S captura só o vídeo.
+1,Raspberry Pi 4 (2 GB ou mais) + cartão microSD de 16 GB ou mais,,
+4,"Espaçador M2,5 × 11 mm macho-fêmea + parafuso M2,5 × 6 mm",,Com o soquete comum. Com soquete alto: 16 mm.
+1,"Parafuso M3 × 8 mm + porca + arruela, e um pouco de pasta térmica",,Fixa o LM2576 deitado sobre a placa.
+1,Ventoinha 12 V de 40 mm (até 300 mA),,Opcional.
+4,Jumper fêmea-fêmea 10 cm,,"Liga o I2S (SCK, WFS, SD, GND) do módulo de captura ao J3."
+1,Fonte 12 V / 2 A,,O Pi recebe os 5 V pela placa; não ligue a fonte USB-C junto.

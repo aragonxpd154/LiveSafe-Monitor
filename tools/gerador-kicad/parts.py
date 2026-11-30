@@ -353,6 +353,57 @@ def _connectors():
        'Battery:BatteryHolder_Keystone_3000_1x12mm', '3000', '', 'Keystone', 'Suporte de bateria CR1220', ref='BT')
 
 
+def _tht():
+    """Peças de furo passante da LiveSafe Lite (todas encontradas em loja de eletrônica comum no Brasil)."""
+    def mk(name, pins, sides, fp, mpn, fab='', desc='', stacked=(), ref='U'):
+        return reg(S.ic(name, pins, sides, stacked=stacked, ref=ref), fp, mpn, '', fab, desc)
+
+    mk('LM2576T-5', [(1, 'VIN', PW), (2, 'OUT', O), (3, 'GND', PW), (4, 'FB', I), (5, 'ON_OFF', I)],
+       {'L': ['VIN', 'ON_OFF'], 'R': ['OUT', 'FB'], 'B': ['GND']},
+       'Package_TO_SOT_THT:TO-220-5_P3.4x3.8mm_StaggerOdd_Lead7.13mm_TabDown', 'LM2576T-5.0', 'Texas Instruments / onsemi',
+       'Regulador chaveado 5 V / 3 A, 52 kHz (TO-220-5 deitado, aparafusado na placa)')
+    mk('BC337', [(1, 'C', P), (2, 'B', I), (3, 'E', P)], {'L': ['B'], 'R': ['C', None, 'E']},
+       'Package_TO_SOT_THT:TO-92_Inline_Wide', 'BC337', '', 'Transistor NPN 45 V / 800 mA (TO-92, pinos C-B-E)', ref='Q')
+    gpio = {1: '3V3', 2: '5V', 3: 'GPIO2', 4: '5V', 5: 'GPIO3', 6: 'GND', 7: 'GPIO4', 8: 'GPIO14', 9: 'GND',
+            10: 'GPIO15', 11: 'GPIO17', 12: 'GPIO18', 13: 'GPIO27', 14: 'GND', 15: 'GPIO22', 16: 'GPIO23', 17: '3V3',
+            18: 'GPIO24', 19: 'GPIO10', 20: 'GND', 21: 'GPIO9', 22: 'GPIO25', 23: 'GPIO11', 24: 'GPIO8', 25: 'GND',
+            26: 'GPIO7', 27: 'ID_SD', 28: 'ID_SC', 29: 'GPIO5', 30: 'GND', 31: 'GPIO6', 32: 'GPIO12', 33: 'GPIO13',
+            34: 'GND', 35: 'GPIO19', 36: 'GPIO16', 37: 'GPIO26', 38: 'GPIO20', 39: 'GND', 40: 'GPIO21'}
+    et = lambda n: PW if n in ('GND', '5V') else (PO if n == '3V3' else B)
+    mk('RPI_GPIO_40', [(k, v, et(v)) for k, v in gpio.items()],
+       {'L': [gpio[k] for k in range(1, 41, 2)], 'R': [gpio[k] for k in range(2, 41, 2)]},
+       'Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical', 'Barra fêmea 2x20 2,54 mm', '',
+       'Soquete do GPIO de 40 pinos do Raspberry Pi (montado embaixo da placa)', stacked=('GND', '5V', '3V3'), ref='J')
+    mk('TERM_2P_KRE', [(1, '1', P), (2, '2', P)], {'R': ['1', '2']},
+       'TerminalBlock:TerminalBlock_bornier-2_P5.08mm', 'Borne KRE 2 vias 5,08 mm', '',
+       'Borne de parafuso 2 vias 5,08 mm (12 V)')
+    mk('HDR_1x04', [(i, str(i), P) for i in range(1, 5)], {'R': ['1', '2', '3', '4']},
+       'Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical', 'Barra de pinos 1x4 2,54 mm', '',
+       'Barra de pinos 1x4 (áudio I2S do módulo de captura)')
+    mk('FAN_2P', [(1, '+12V', P), (2, 'FAN-', P)], {'R': ['+12V', 'FAN-']},
+       'Connector_Molex:Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical', 'Conector KK 2 vias 2,54 mm', '',
+       'Conector de ventoinha 12 V (2 fios)')
+    reg(S.resistor('R_AX', 'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal'),
+        'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal', desc='Resistor de filme 1/4 W')
+    reg(S.capacitor('C_DISC', 'Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm'),
+        'Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm', desc='Capacitor cerâmico multicamada 100 nF / 50 V')
+    reg(S.capacitor('CP_D10', 'Capacitor_THT:CP_Radial_D10.0mm_P5.00mm', polar=True),
+        'Capacitor_THT:CP_Radial_D10.0mm_P5.00mm', desc='Eletrolítico radial 10 mm')
+    reg(S.inductor('L_RAD12'), 'Inductor_THT:L_Radial_D12.0mm_P10.00mm_Neosid_SD12_style1',
+        desc='Indutor de potência radial 100 uH / 3 A, D12 mm, passo 10 mm')
+    reg(S.diode('D_DO201', kind='D'), 'Diode_THT:D_DO-201AD_P12.70mm_Horizontal', desc='Schottky 3 A (DO-201AD)')
+    reg(S.diode('TVS_DO15', kind='Z'), 'Diode_THT:D_DO-15_P10.16mm_Horizontal', desc='TVS 600 W (DO-15)')
+    reg(S.diode('D_DO35', kind='D'), 'Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal', desc='Diodo de sinal (DO-35)')
+    reg(S.diode('LED_3MM', kind='LED'), 'LED_THT:LED_D3.0mm', desc='LED 3 mm')
+    reg(S.fuse('F_5X20', 'Fuse:Fuseholder_Clip-5x20mm_Littelfuse_100_Inline_P20.50x4.60mm_D1.30mm_Horizontal'),
+        'Fuse:Fuseholder_Clip-5x20mm_Littelfuse_100_Inline_P20.50x4.60mm_D1.30mm_Horizontal',
+        desc='Porta-fusível de placa 5x20 mm')
+    reg(S.fuse('PTC_RAD', 'Fuse:Fuse_Bourns_MF-RG300'), 'Fuse:Fuse_Bourns_MF-RG300',
+        desc='Fusível rearmável radial 3 A (tipo MF-RG300 / RXEF300)')
+    reg(S.mounting_hole('MH_M25', 'MountingHole:MountingHole_2.7mm_M2.5_Pad'), 'MountingHole:MountingHole_2.7mm_M2.5_Pad',
+        desc='Furo M2,5 de fixação no Raspberry Pi (anel no GND)')
+
+
 def build():
     if SYMS:
         return SYMS
@@ -365,6 +416,7 @@ def build():
     _usb2514()
     _small()
     _connectors()
+    _tht()
     smd = lambda s: s
     for size in ('0402', '0603', '0805', '1206'):
         met = {'0402': '1005', '0603': '1608', '0805': '2012', '1206': '3216'}[size]

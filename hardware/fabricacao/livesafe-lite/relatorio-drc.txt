@@ -1,0 +1,103 @@
+** Drc report for ../../hardware/kicad/livesafe-lite/livesafe-lite.kicad_pcb **
+** Created on 2026-11-30 05:17:50 **
+
+** Found 31 DRC violations **
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_THT'.
+    Local override; Severity: warning
+    @(40.0000 mm, 11.7500 mm): Footprint D1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(8.5000 mm, 46.4000 mm): Footprint R3
+[lib_footprint_issues]: The current configuration does not include the library 'Package_TO_SOT_THT'.
+    Local override; Severity: warning
+    @(58.0000 mm, 39.5000 mm): Footprint Q1
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_THT'.
+    Local override; Severity: warning
+    @(61.5000 mm, 14.5000 mm): Footprint D2
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(3.5000 mm, 3.5000 mm): Footprint H1
+[lib_footprint_issues]: The current configuration does not include the library 'Package_TO_SOT_THT'.
+    Local override; Severity: warning
+    @(52.0000 mm, 20.0000 mm): Footprint U1
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(9.0000 mm, 52.0000 mm): Footprint D4
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(15.5000 mm, 52.0000 mm): Footprint D5
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_THT'.
+    Local override; Severity: warning
+    @(25.0000 mm, 32.0000 mm): Footprint C3
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_THT'.
+    Local override; Severity: warning
+    @(56.5000 mm, 15.0000 mm): Footprint C2
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(8.5000 mm, 42.6000 mm): Footprint R1
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(22.0000 mm, 52.0000 mm): Footprint D6
+[lib_footprint_issues]: The current configuration does not include the library 'Inductor_THT'.
+    Local override; Severity: warning
+    @(40.0000 mm, 32.0000 mm): Footprint L1
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(3.0000 mm, 11.7500 mm): Footprint F1
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(3.5000 mm, 53.0000 mm): Footprint H3
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(20.0000 mm, 42.6000 mm): Footprint R2
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_Molex'.
+    Local override; Severity: warning
+    @(61.4000 mm, 30.0000 mm): Footprint J4
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(50.5000 mm, 48.5000 mm): Footprint R6
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(20.0000 mm, 46.4000 mm): Footprint R4
+[lib_footprint_issues]: The current configuration does not include the library 'TerminalBlock'.
+    Local override; Severity: warning
+    @(5.0000 mm, 24.0800 mm): Footprint J1
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(12.5000 mm, 21.0000 mm): Footprint F2
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(55.5000 mm, 44.0000 mm): Footprint R5
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(61.5000 mm, 3.5000 mm): Footprint H2
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_THT'.
+    Local override; Severity: warning
+    @(14.0000 mm, 30.0000 mm): Footprint C4
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_PinHeader_2.54mm'.
+    Local override; Severity: warning
+    @(40.0000 mm, 52.0000 mm): Footprint J3
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_THT'.
+    Local override; Severity: warning
+    @(45.5000 mm, 11.7500 mm): Footprint C1
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(28.5000 mm, 52.0000 mm): Footprint D7
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_THT'.
+    Local override; Severity: warning
+    @(41.0000 mm, 22.0000 mm): Footprint D3
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_THT'.
+    Local override; Severity: warning
+    @(56.3000 mm, 28.0000 mm): Footprint D8
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(61.5000 mm, 53.0000 mm): Footprint H4
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_PinSocket_2.54mm'.
+    Local override; Severity: warning
+    @(8.3700 mm, 4.7700 mm): Footprint J2
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

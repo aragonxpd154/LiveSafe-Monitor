@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
+const lite = require('./lite');
 
 // Descobre placas de captura ligadas ao Pi para o assistente de configuração.
 
@@ -58,6 +59,25 @@ function ffmpegFormat(fourcc) {
   return { MJPG: 'mjpeg', YUYV: 'yuyv422', NV12: 'nv12', YU12: 'yuv420p', H264: 'h264', UYVY: 'uyvy422', RGB3: 'rgb24' }[fourcc] || null;
 }
 
+// LiveSafe Lite: o TC358743 aparece como o nó do unicam (interno do Pi), sem lista de tamanhos.
+// O formato vem do que está chegando pelo HDMI (o EDID é gravado na primeira leitura).
+async function tc358743Devices() {
+  const dev = lite.tc358743Device();
+  if (!dev) return [];
+  const r = await lite.prepareCapture(dev, { apply: false });
+  const t = r.timings;
+  const sizes = t && !t.interlaced ? [{ width: t.width, height: t.height, fps: [t.fps] }] : [];
+  return [{
+    path: dev,
+    name: 'TC358743 HDMI -> CSI-2 (LiveSafe Lite)',
+    bus: 'csi',
+    kind: 'tc358743',
+    signal: r.ok,
+    error: r.ok ? null : r.error,
+    formats: [{ fourcc: 'UYVY', description: 'UYVY 4:2:2 (do HDMI)', ffmpeg: 'uyvy422', sizes: sizes.length ? sizes : [{ width: 1280, height: 720, fps: [60] }] }],
+  }];
+}
+
 async function videoDevices() {
   const base = '/sys/class/video4linux';
   let names = [];
@@ -107,7 +127,8 @@ function audioDevices() {
 }
 
 async function detect() {
-  const [video, audio] = await Promise.all([videoDevices(), audioDevices()]);
+  const [lite_, usb, audio] = await Promise.all([tc358743Devices(), videoDevices(), audioDevices()]);
+  const video = [...lite_, ...usb];
   const tools = { v4l2ctl: (await run('v4l2-ctl', ['--version'])).ok, ffmpeg: (await run('ffmpeg', ['-hide_banner', '-version'])).ok };
   return { video, audio, tools };
 }

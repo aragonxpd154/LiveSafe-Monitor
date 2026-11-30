@@ -7,6 +7,7 @@ const https = require('https');
 const { spawn } = require('child_process');
 const config = require('./config');
 const devices = require('./devices');
+const lite = require('./lite');
 const { hashPassword } = require('./auth');
 const { logger } = require('./log');
 
@@ -110,6 +111,10 @@ function createSetup(ctx) {
         audioDb: levels ? Math.max(...levels.map((l) => l.rms)) : null,
         source: st.source,
       };
+    }
+    if (ch.capture === 'tc358743') {
+      const r = await lite.prepareCapture(ch.device);
+      if (!r.ok) return { ok: false, error: r.error };
     }
     const args = ['-hide_banner', '-nostdin', ...ch.decoderArgs, ...ch.inputArgs];
     if (ch.video) {

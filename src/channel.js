@@ -1,5 +1,6 @@
 'use strict';
 const { spawn } = require('child_process');
+const lite = require('./lite');
 const EventEmitter = require('events');
 const fs = require('fs');
 const path = require('path');
@@ -158,10 +159,41 @@ class Channel extends EventEmitter {
   }
 
   start() {
-    if (this.proc) return;
+    if (this.proc || this.preparing) return;
     this.stopping = false;
     clearTimeout(this.restartTimer);
     this.restartTimer = null;
+    if (this.cfg.capture === 'tc358743') {
+      // LiveSafe Lite: EDID e formato do HDMI no TC358743 antes de abrir o ffmpeg.
+      this.preparing = true;
+      this.state = 'starting';
+      this.startedAt = Date.now();
+      if (!this.lastGoodAt) this.lastGoodAt = this.startedAt;
+      lite.prepareCapture(this.cfg.device).then((r) => {
+        this.preparing = false;
+        if (this.stopping) {
+          this.state = 'stopped';
+          return;
+        }
+        if (!r.ok) {
+          this.lastError = r.error;
+          this.onExit(null, 'sem sinal HDMI');
+          return;
+        }
+        const t = r.timings;
+        if (this.captureMode !== `${t.width}x${t.height}@${t.fps}`) {
+          this.captureMode = `${t.width}x${t.height}@${t.fps}`;
+          this.log.info(`HDMI no TC358743: ${t.width}x${t.height} a ${t.fps} q/s`);
+        }
+        this.spawnFfmpeg();
+      });
+      return;
+    }
+    this.spawnFfmpeg();
+  }
+
+  spawnFfmpeg() {
+    if (this.proc) return;
     this.prepareStreamDir();
     this.streamKill = false;
     const args = this.buildArgs();

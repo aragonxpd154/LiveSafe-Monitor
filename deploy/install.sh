@@ -6,6 +6,8 @@
 #   sudo ./deploy/install.sh central           servidor que reúne os Pis
 #
 # Opções:   --sem-watchdog-hw   não liga o watchdog de hardware do Raspberry Pi
+#           --lite              prepara o Pi 4 para a placa LiveSafe Lite (captura HDMI interna,
+#                               LEDs de painel e ventoinha) — ver deploy/lite/configurar-lite.sh
 # Variáveis (só na primeira instalação):
 #   LIVESAFE_SITE      nome do local         (padrão: nome da máquina)
 #   LIVESAFE_USER      usuário do painel     (padrão: admin)
@@ -18,12 +20,14 @@ set -euo pipefail
 
 ROLE="edge"
 HW_WATCHDOG=1
+LITE=0
 for arg in "$@"; do
   case "$arg" in
     edge | central) ROLE="$arg" ;;
     --sem-watchdog-hw) HW_WATCHDOG=0 ;;
+    --lite) LITE=1 ;;
     *)
-      echo "Uso: sudo $0 edge|central [--sem-watchdog-hw]" >&2
+      echo "Uso: sudo $0 edge|central [--sem-watchdog-hw] [--lite]" >&2
       exit 1
       ;;
   esac
@@ -213,6 +217,16 @@ RuntimeWatchdogSec=14
 RebootWatchdogSec=2min
 EOF
   [[ $HAS_SYSTEMD -eq 1 ]] && systemctl daemon-reexec
+fi
+
+# Placa LiveSafe Lite: TC358743, LEDs de painel e ventoinha (config.txt) — vale no próximo boot.
+if [[ $LITE -eq 1 && "$ROLE" == "edge" ]]; then
+  step 96 "Preparando o Pi para a placa LiveSafe Lite"
+  if bash "$APP_DIR/deploy/lite/configurar-lite.sh"; then
+    NEED_REBOOT=1
+  else
+    echo "    Aviso: não foi possível configurar a LiveSafe Lite; rode depois: sudo $APP_DIR/deploy/lite/configurar-lite.sh"
+  fi
 fi
 
 step 98 "Iniciando o LiveSafe"

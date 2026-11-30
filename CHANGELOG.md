@@ -1,5 +1,17 @@
 # Changelog — LiveSafe
 
+## LiveSafe Lite
+
+### 1.0 (2026-11-30) — primeira revisão, não fabricada
+
+- HAT do Raspberry Pi 4 (65 × 56,5 mm, 2 camadas), **só componentes de furo passante** de loja brasileira.
+- Entrada de 12 V com fusível 5×20, 1N5822 contra inversão e TVS P6KE18A; LM2576T-5.0 (5 V / 3 A) deitado e
+  aparafusado na placa, alimentando o Pi pelos pinos 2 e 4 através de um PTC de 3 A.
+- Captura HDMI por módulo pronto TC358743 com áudio I2S (ex.: Geekworm C790) no conector CAMERA; áudio I2S no J3.
+- LEDs de painel (energia, OK, alarme, streaming) e ventoinha de 12 V chaveada por BC337 no GPIO 17.
+- Esquemático de 3 folhas e PCB gerados por código (`designs_lite.py`, `pcbgen_lite.py`); netlist conferida e
+  **DRC limpo: 0 erros, 0 ligações pendentes**. Gerber, lista de compras, PDFs, STEP e imagens 3D.
+
 ## Placa LiveSafe
 
 ### 1.0 (2026-11-23) — primeira revisão, não fabricada
@@ -18,6 +30,11 @@
 - Pendências antes da produção: ver `docs/08-revisao-e-riscos.md`.
 
 ## Software
+
+- **5.1.0 (2026-11-30)** — suporte à LiveSafe Lite: canal `"capture": "tc358743"` (EDID próprio limitado ao que
+  o Pi 4 captura, leitura do formato do HDMI e reconfiguração a cada mudança de resolução), assistente acha o
+  TC358743, LEDs de painel OK / ALARME / STREAMING, estado da ventoinha no painel, `deploy/lite/configurar-lite.sh`
+  e pergunta no instalador.
 
 - **5.0.1 / 5.0.0 (2026-11-02)** — reescrita: Pi de borda + servidor central, streaming HLS, instalador e
   assistente no navegador. Detalhes no histórico do README.

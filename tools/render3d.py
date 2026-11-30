@@ -43,7 +43,7 @@ COR_BORDA = (18, 70, 38, 255)                         # lateral da placa no mode
 
 
 def placas():
-    return ['livesafe-placa']
+    return ['livesafe-placa', 'livesafe-lite']
 
 
 def run(cmd, **kw):

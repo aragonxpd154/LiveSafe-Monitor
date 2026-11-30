@@ -25,6 +25,8 @@ USER_NAME="${LIVESAFE_USER:-admin}"
 PASSWORD="${LIVESAFE_PASSWORD:-}"
 HW_FLAG=""
 [[ "${LIVESAFE_HW_WATCHDOG:-1}" == "0" ]] && HW_FLAG="--sem-watchdog-hw"
+LITE_FLAG=""
+[[ "${LIVESAFE_LITE:-0}" == "1" ]] && LITE_FLAG="--lite"
 LOG=/var/log/livesafe-install.log
 TITLE="LiveSafe Monitor — instalador"
 
@@ -85,7 +87,7 @@ if [[ $UI -eq 1 ]]; then
     wt --title "Bem-vindo" --msgbox "Este assistente instala o LiveSafe Monitor e deixa tudo pronto para uso.\n\nVai levar de 2 a 10 minutos, conforme a internet. Depois, a configuração da placa de captura ou dos Pis é feita pelo navegador." 13 72 || exit 0
     DEF="${ROLE:-${LIVESAFE_ROLE_DEFAULT:-edge}}"
     ROLE=$(wt --title "O que é esta máquina?" --default-item "$DEF" --menu "Escolha o papel deste equipamento:" 15 78 2 \
-      edge "Pi de abrigo: recebe o sinal pela placa HDMI-USB" \
+      edge "Pi de abrigo: placa HDMI-USB ou LiveSafe Lite" \
       central "Servidor central: reúne os Pis e redistribui o vídeo") || exit 0
     PROMPT="Nome do local onde esta máquina fica.\nAparece no painel, nas ocorrências e nas traps."
     [[ "$ROLE" == "edge" ]] && PROMPT="Nome do abrigo onde este Pi fica (ex.: Pedra Azul).\nAparece no servidor central, nas ocorrências e nas traps."
@@ -107,6 +109,9 @@ if [[ $UI -eq 1 ]]; then
       fi
       PASSWORD="$P1"
     done
+    if [[ "$ROLE" == "edge" && -z "$LITE_FLAG" ]] && grep -qa "Raspberry Pi 4" /proc/device-tree/model 2>/dev/null; then
+      wt --title "Placa LiveSafe Lite" --yes-button "Sim" --no-button "Não" --defaultno --yesno "Este Pi usa a placa LiveSafe Lite (captura HDMI interna pelo módulo TC358743, LEDs de painel e ventoinha)?\n\nResponda Não se a captura for por placa HDMI-USB." 12 72 && LITE_FLAG="--lite"
+    fi
     if grep -qa "Raspberry Pi" /proc/device-tree/model 2>/dev/null && [[ -z "$HW_FLAG" ]]; then
       wt --title "Watchdog de hardware" --yes-button "Ligar" --no-button "Não ligar" --yesno "Ligar o watchdog de hardware do Raspberry Pi?\n\nSe o Pi travar por completo, ele se reinicia sozinho em cerca de 15 s. Recomendado para Pis em abrigos sem ninguém por perto." 13 72 || HW_FLAG="--sem-watchdog-hw"
     fi
@@ -156,7 +161,7 @@ run_install() {
     return 1
   }
   LIVESAFE_SITE="$SITE" LIVESAFE_USER="$USER_NAME" LIVESAFE_PASSWORD="$PASSWORD" \
-    bash "$PKG_DIR/deploy/install.sh" "$ROLE" $HW_FLAG
+    bash "$PKG_DIR/deploy/install.sh" "$ROLE" $HW_FLAG $LITE_FLAG
 }
 
 RESULT="$WORK/result"
@@ -207,7 +212,8 @@ if [[ "$NOSYS" != "0" ]]; then
   TEXT="$TEXT\n\nEste sistema não usa systemd. Inicie com:\n  sudo runuser -u livesafe -- node /opt/livesafe/src/index.js /var/lib/livesafe/config.json"
 fi
 [[ -n "$GEN" ]] && TEXT="$TEXT\n\nSenha gerada para o painel: $GEN"
-[[ "$REBOOT" != "0" ]] && TEXT="$TEXT\n\nReinicie o Pi uma vez (sudo reboot) para ativar o watchdog de hardware."
+[[ "$REBOOT" != "0" && -n "$LITE_FLAG" ]] && TEXT="$TEXT\n\nReinicie o Pi uma vez (sudo reboot) para ativar a placa LiveSafe Lite (captura HDMI, LEDs e ventoinha)."
+[[ "$REBOOT" != "0" && -z "$LITE_FLAG" ]] && TEXT="$TEXT\n\nReinicie o Pi uma vez (sudo reboot) para ativar o watchdog de hardware."
 
 if [[ $UI -eq 1 ]]; then
   wt --title "Pronto" --msgbox "$TEXT" 19 76 || true

@@ -1,4 +1,233 @@
 {
+ "livesafe-lite": {
+  "placa": "livesafe-lite",
+  "largura_mm": 65.0,
+  "altura_mm": 56.5,
+  "furos": 121,
+  "vias": 16,
+  "componentes": [
+   {
+    "ref": "D1",
+    "valor": "1N5822",
+    "x": 40.0,
+    "y": 11.75,
+    "lado": "topo"
+   },
+   {
+    "ref": "R3",
+    "valor": "330",
+    "x": 8.5,
+    "y": 46.4,
+    "lado": "topo"
+   },
+   {
+    "ref": "Q1",
+    "valor": "BC337",
+    "x": 58.0,
+    "y": 39.5,
+    "lado": "topo"
+   },
+   {
+    "ref": "D2",
+    "valor": "P6KE18A",
+    "x": 61.5,
+    "y": 14.5,
+    "lado": "topo"
+   },
+   {
+    "ref": "H1",
+    "valor": "M2,5",
+    "x": 3.5,
+    "y": 3.5,
+    "lado": "topo"
+   },
+   {
+    "ref": "U1",
+    "valor": "LM2576T-5.0",
+    "x": 52.0,
+    "y": 20.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "D4",
+    "valor": "verde (energia)",
+    "x": 9.0,
+    "y": 52.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "D5",
+    "valor": "verde (OK)",
+    "x": 15.5,
+    "y": 52.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "C3",
+    "valor": "1000uF 10V",
+    "x": 25.0,
+    "y": 32.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "C2",
+    "valor": "100nF",
+    "x": 56.5,
+    "y": 15.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "R1",
+    "valor": "1k",
+    "x": 8.5,
+    "y": 42.6,
+    "lado": "topo"
+   },
+   {
+    "ref": "D6",
+    "valor": "vermelho (alarme)",
+    "x": 22.0,
+    "y": 52.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "L1",
+    "valor": "100uH 3A",
+    "x": 40.0,
+    "y": 32.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "F1",
+    "valor": "2,5 A retardo",
+    "x": 3.0,
+    "y": 11.75,
+    "lado": "topo"
+   },
+   {
+    "ref": "H3",
+    "valor": "M2,5",
+    "x": 3.5,
+    "y": 53.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "R2",
+    "valor": "330",
+    "x": 20.0,
+    "y": 42.6,
+    "lado": "topo"
+   },
+   {
+    "ref": "J4",
+    "valor": "Ventoinha 12 V",
+    "x": 61.4,
+    "y": 30.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "R6",
+    "valor": "10k",
+    "x": 50.5,
+    "y": 48.5,
+    "lado": "topo"
+   },
+   {
+    "ref": "R4",
+    "valor": "330",
+    "x": 20.0,
+    "y": 46.4,
+    "lado": "topo"
+   },
+   {
+    "ref": "J1",
+    "valor": "12 V",
+    "x": 5.0,
+    "y": 24.08,
+    "lado": "topo"
+   },
+   {
+    "ref": "F2",
+    "valor": "3 A",
+    "x": 12.5,
+    "y": 21.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "R5",
+    "valor": "470",
+    "x": 55.5,
+    "y": 44.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "H2",
+    "valor": "M2,5",
+    "x": 61.5,
+    "y": 3.5,
+    "lado": "topo"
+   },
+   {
+    "ref": "C4",
+    "valor": "100nF",
+    "x": 14.0,
+    "y": 30.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "J3",
+    "valor": "I2S",
+    "x": 40.0,
+    "y": 52.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "C1",
+    "valor": "470uF 35V",
+    "x": 45.5,
+    "y": 11.75,
+    "lado": "topo"
+   },
+   {
+    "ref": "D7",
+    "valor": "amarelo (streaming)",
+    "x": 28.5,
+    "y": 52.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "D3",
+    "valor": "1N5822",
+    "x": 41.0,
+    "y": 22.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "D8",
+    "valor": "1N4148",
+    "x": 56.3,
+    "y": 28.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "H4",
+    "valor": "M2,5",
+    "x": 61.5,
+    "y": 53.0,
+    "lado": "topo"
+   },
+   {
+    "ref": "J2",
+    "valor": "Raspberry Pi GPIO",
+    "x": 8.37,
+    "y": 4.77,
+    "lado": "fundo"
+   }
+  ],
+  "glb_kb": 1335,
+  "stl_kb": 2164,
+  "step_kb": 6936
+ },
  "livesafe-placa": {
   "placa": "livesafe-placa",
   "largura_mm": 160.0,
