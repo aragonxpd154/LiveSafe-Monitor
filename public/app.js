@@ -436,6 +436,7 @@
     let raf = 0;
     let statsTimer = 0;
     let loaded = 0;
+    let openedAt = 0;
     let retryTimer = 0;
 
     const savedVol = Number(store.get('livesafe.volume'));
@@ -578,6 +579,15 @@
       return { g, ch };
     }
 
+    // Segmentos chegando e nenhum quadro montado: o problema é o vídeo do stream, não a rede.
+    function watchVideo() {
+      if (!cur || video.videoWidth || !msg.hidden) return;
+      const { ch } = find();
+      if (!ch || !ch.video || loaded < 200000 || Date.now() - openedAt < 15000) return;
+      spinner.hidden = true;
+      showMsg('O stream está chegando, mas o navegador não consegue montar o vídeo. O LiveSafe troca o encoder sozinho em alguns segundos; se continuar, reinicie a captura do canal.');
+    }
+
     function renderStats() {
       if (statsEl.hidden || !cur) return;
       const { g, ch } = find();
@@ -655,6 +665,7 @@
       close();
       cur = { group: groupKey, channel: chId };
       loaded = 0;
+      openedAt = Date.now();
       $('#player-site').textContent = g.name;
       $('#player-title').textContent = ch.name;
       stageAudio.hidden = !!ch.video;
@@ -666,7 +677,10 @@
       paintPlay();
       paintMute();
       raf = requestAnimationFrame(paint);
-      statsTimer = setInterval(renderStats, 1000);
+      statsTimer = setInterval(() => {
+        renderStats();
+        watchVideo();
+      }, 1000);
       renderStats();
     }
 

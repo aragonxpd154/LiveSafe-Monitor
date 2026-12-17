@@ -10,7 +10,7 @@ trap 'rm -rf "$STAGE"' EXIT
 
 DEST="$STAGE/livesafe-monitor"
 mkdir -p "$DEST" "$OUT"
-for f in src public deploy scripts package.json package-lock.json install.sh README.md LICENSE config.edge.example.json config.central.example.json; do
+for f in src public deploy scripts package.json package-lock.json install.sh README.md LICENSE config.edge.example.json config.central.example.json config.lite.example.json; do
   cp -r "$ROOT/$f" "$DEST/"
 done
 (cd "$DEST" && npm ci --omit=dev --no-audit --no-fund --loglevel=error)

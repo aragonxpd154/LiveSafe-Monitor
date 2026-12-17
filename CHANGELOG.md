@@ -31,6 +31,12 @@
 
 ## Software
 
+- **5.1.1 (2026-12-17)** — o player ao vivo abre com o encoder por hardware do Raspberry Pi. O bcm2835-codec
+  não repetia o SPS/PPS (`REPEAT_SEQ_HEADER` = 0) e o ffmpeg não liga isso nem preenche o extradata, então só o
+  primeiro segmento HLS tinha SPS/PPS e o navegador ficava girando sem imagem. Agora `deploy/pi/sps-repetido.c`
+  (LD_PRELOAD, só no ffmpeg do encoder por hardware) liga a repetição; o canal confere os segmentos e, se faltar
+  SPS/PPS, passa o stream para libx264 sozinho e registra a ocorrência. O player avisa quando os segmentos chegam
+  mas o vídeo não monta. README ganhou "Problemas comuns" (player e áudio em −∞ dBFS).
 - **5.1.0 (2026-11-30)** — suporte à LiveSafe Lite: canal `"capture": "tc358743"` (EDID próprio limitado ao que
   o Pi 4 captura, leitura do formato do HDMI e reconfiguração a cada mudança de resolução), assistente acha o
   TC358743, LEDs de painel OK / ALARME / STREAMING, estado da ventoinha no painel, `deploy/lite/configurar-lite.sh`

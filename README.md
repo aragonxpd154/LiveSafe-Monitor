@@ -247,6 +247,35 @@ snmpwalk -v2c -c public <ip-do-pi>:1161 1.3.6.1.4.1.53864
 | `GET /healthz` | Saúde do serviço, sem autenticação; responde 503 se o laço interno parou (usado pelo vigia) |
 | `/sites/<pi>/…` | No central: as mesmas rotas de um Pi, repassadas com cache |
 
+## Problemas comuns
+
+**O player fica girando, sem imagem, e "Resolução" mostra "—".** Era o encoder por hardware do Raspberry Pi
+(`h264_v4l2m2m`): ele não repete o SPS/PPS e o navegador que entra no meio do ao vivo não consegue montar o
+vídeo. Desde a versão 5.1.1 o LiveSafe liga essa repetição dentro do ffmpeg (`deploy/pi/sps-repetido.c`) e
+confere os segmentos; se ainda faltar, passa o stream para codificação por software (libx264, até 854 px de
+largura) e registra "Stream ao vivo passou para codificação por software" nas ocorrências.
+
+**Áudio em −∞ dBFS e alarme de silêncio com a imagem normal.** −∞ quer dizer que a placa de captura entrega
+zeros. As causas mais comuns, nesta ordem:
+
+1. **A fonte não manda áudio pelo HDMI.** Ligue o mesmo cabo HDMI numa TV: sem som na TV, o problema está na
+   fonte (saída de áudio desligada, volume zerado, áudio em "bitstream/Dolby" em vez de PCM ou um equipamento
+   que só manda imagem pelo HDMI).
+2. **Captura da placa mutada ou no zero.** No Pi: `arecord -l` mostra o nome da placa; `alsamixer -c <número>`,
+   tecla **F4** (captura), suba o volume e ligue a captura (barra de espaço). Grave com `sudo alsactl store`.
+3. **Outra entrada de áudio escolhida.** Em `/setup`, confira se o áudio do canal é o da placa de captura.
+
+Para medir sem o painel (o serviço precisa estar parado, porque ele ocupa a placa):
+
+```bash
+sudo systemctl stop livesafe
+arecord -l                                   # ex.: card 2: MS2109 [MS2109], device 0
+ffmpeg -f alsa -i hw:CARD=MS2109,DEV=0 -t 5 -af volumedetect -f null - 2>&1 | grep -E 'mean_volume|max_volume'
+sudo systemctl start livesafe
+```
+
+`max_volume` perto de −91 dB é silêncio digital (fonte ou mixer). Com áudio de verdade aparece algo entre −40 e 0 dB.
+
 ## Testar sem placa de captura
 
 ```bash
@@ -409,7 +438,8 @@ ref/            pinagens conferidas nos datasheets e referências de terceiros
 
 A versão 5 reescreve o projeto. As versões anteriores dependiam de uma aba do navegador aberta (v1/v2) ou do Windows com DirectShow (v3), e o painel vinha de outro projeto, com bibliotecas carregadas de CDNs que já saíram do ar. O código antigo está em [`legacy/`](legacy/), sem os executáveis do ffmpeg para Windows que ocupavam cerca de 500 MB do repositório.
 
-Em novembro de 2026 entraram a **Placa LiveSafe** (revisão 1.0 do hardware) e a **LiveSafe Lite** (versão
+Em dezembro de 2026, a versão 5.1.1 fez o player ao vivo abrir com o encoder por hardware do Pi
+(ver [Problemas comuns](#problemas-comuns)). Em novembro de 2026 entraram a **Placa LiveSafe** (revisão 1.0 do hardware) e a **LiveSafe Lite** (versão
 econômica, só furo passante), com o software 5.1.0 — descritas acima e no [CHANGELOG](CHANGELOG.md).
 
 ## Autor

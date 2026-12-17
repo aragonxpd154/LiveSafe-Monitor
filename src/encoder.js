@@ -1,4 +1,6 @@
 'use strict';
+const fs = require('fs');
+const path = require('path');
 const { spawnSync } = require('child_process');
 const { logger } = require('./log');
 
@@ -17,8 +19,11 @@ function probe(ffmpegPath, name) {
   return r.status === 0;
 }
 
+// Encoders que já se mostraram inúteis para o ao vivo nesta execução (ex.: hardware sem SPS/PPS).
+const broken = new Set();
+
 function resolve(ffmpegPath, wanted) {
-  const order = wanted && wanted !== 'auto' ? [wanted] : ['h264_v4l2m2m', 'libx264'];
+  const order = (wanted && wanted !== 'auto' ? [wanted] : ['h264_v4l2m2m', 'libx264']).filter((n) => !broken.has(n));
   for (const name of order) {
     if (probe(ffmpegPath, name)) {
       log.info(`stream ao vivo usando ${name}${name === 'h264_v4l2m2m' ? ' (hardware)' : ' (software)'}`);
@@ -40,4 +45,36 @@ function videoArgs(encoder, s) {
   return ['-c:v', 'libx264', '-preset', s.preset, '-tune', 'zerolatency', '-profile:v', 'main', '-b:v', s.bitrate, '-maxrate', s.bitrate, '-bufsize', s.bitrate, '-sc_threshold', '0', ...common];
 }
 
-module.exports = { resolve, videoArgs };
+// O encoder do Pi (bcm2835-codec) não repete o SPS/PPS e o ffmpeg não liga isso: só o 1º segmento HLS
+// teria SPS/PPS e o navegador que entra no ao vivo não monta o vídeo. deploy/pi/sps-repetido.c corrige
+// isso dentro do ffmpeg (LD_PRELOAD); o canal confere os segmentos e cai para o libx264 se não bastar.
+function spsShim(arch = process.arch) {
+  const name = arch === 'arm64' ? 'sps-repetido-arm64.so' : arch === 'arm' ? 'sps-repetido-armhf.so' : null;
+  if (!name) return null;
+  const file = path.join(__dirname, '..', 'deploy', 'pi', name);
+  return fs.existsSync(file) ? file : null;
+}
+
+// Ambiente do ffmpeg para um encoder.
+function spawnEnv(encoder, base = process.env) {
+  const shim = encoder === 'h264_v4l2m2m' ? spsShim() : null;
+  if (!shim) return base;
+  return { ...base, LD_PRELOAD: base.LD_PRELOAD ? `${shim}:${base.LD_PRELOAD}` : shim };
+}
+
+// Algum SPS (NAL tipo 7 depois de código de início) num pedaço de transport stream.
+function hasSps(buf) {
+  for (let i = 0; i + 3 < buf.length; i++) {
+    if (buf[i] === 0 && buf[i + 1] === 0 && buf[i + 2] === 1) {
+      const h = buf[i + 3];
+      if ((h & 0x80) === 0 && (h & 0x1f) === 7) return true;
+    }
+  }
+  return false;
+}
+
+function markBroken(name) {
+  broken.add(name);
+}
+
+module.exports = { resolve, videoArgs, spsShim, spawnEnv, hasSps, markBroken };

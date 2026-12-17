@@ -125,7 +125,7 @@ if [[ "$SRC_DIR" != "$APP_DIR" ]]; then
   rm -rf "$APP_DIR/src" "$APP_DIR/public" "$APP_DIR/deploy" "$APP_DIR/scripts"
   rm -rf "$APP_DIR/debs"
   # debs/ fica guardado para o central repassar a Pis sem internet.
-  for f in src public deploy scripts debs package.json package-lock.json install.sh README.md LICENSE config.edge.example.json config.central.example.json; do
+  for f in src public deploy scripts debs package.json package-lock.json install.sh README.md LICENSE config.edge.example.json config.central.example.json config.lite.example.json; do
     [[ -e "$SRC_DIR/$f" ]] && cp -r "$SRC_DIR/$f" "$APP_DIR/"
   done
   if [[ -d "$SRC_DIR/node_modules" ]]; then

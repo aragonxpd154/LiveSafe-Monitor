@@ -37,14 +37,9 @@ class Channel extends EventEmitter {
     this.encoder = cfg.stream.enabled && (cfg.video || cfg.audio) ? opts.encoder || null : null;
     this.streamDir = opts.streamDir ? path.join(opts.streamDir, cfg.id) : null;
     this.streamOn = !!(cfg.stream.enabled && this.streamDir && (this.encoder || !cfg.video));
-    if (this.streamOn && cfg.video && this.encoder === 'libx264' && cfg.stream.width > cfg.stream.softwareMaxWidth) {
-      // Codificação por software no Pi: reduz a resolução para não saturar a CPU.
-      this.streamWidth = cfg.stream.softwareMaxWidth;
-    } else {
-      this.streamWidth = cfg.stream.width;
-    }
-    this.streamWidth -= this.streamWidth % 2;
+    this.setStreamWidth();
     this.streamReady = false;
+    this.spsChecked = false;
 
     this.proc = null;
     this.state = 'stopped';
@@ -148,6 +143,7 @@ class Channel extends EventEmitter {
 
   prepareStreamDir() {
     if (!this.streamOn) return;
+    this.firstSegment = null;
     try {
       // Recria a pasta do zero: remove qualquer resto (inclusive lixo inesperado).
       fs.rmSync(this.streamDir, { recursive: true, force: true });
@@ -212,7 +208,10 @@ class Channel extends EventEmitter {
 
     let proc;
     try {
-      proc = spawn(this.ffmpegPath, args, { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe', 'pipe'] });
+      proc = spawn(this.ffmpegPath, args, {
+        stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe', 'pipe'],
+        env: this.streamOn && this.cfg.video ? encoder.spawnEnv(this.encoder) : process.env,
+      });
     } catch (e) {
       this.onExit(null, e.message);
       return;
@@ -394,6 +393,70 @@ class Channel extends EventEmitter {
     this.emit('alarm', ev);
   }
 
+  setStreamWidth() {
+    const cfg = this.cfg;
+    if (this.streamOn && cfg.video && this.encoder === 'libx264' && cfg.stream.width > cfg.stream.softwareMaxWidth) {
+      // Codificação por software no Pi: reduz a resolução para não saturar a CPU.
+      this.streamWidth = cfg.stream.softwareMaxWidth;
+    } else {
+      this.streamWidth = cfg.stream.width;
+    }
+    this.streamWidth -= this.streamWidth % 2;
+  }
+
+  // Confere se os segmentos do ao vivo trazem SPS/PPS (sem isso o navegador não monta o vídeo ao entrar no
+  // meio do stream). Olha os segmentos mais novos, nunca o primeiro desta execução do ffmpeg.
+  checkSps() {
+    if (this.spsChecked || !this.streamOn || !this.cfg.video || !this.encoder) return;
+    let names = [];
+    try {
+      names = fs.readFileSync(path.join(this.streamDir, 'index.m3u8'), 'utf8').split('\n').filter((l) => /^seg_\d+\.ts$/.test(l.trim()));
+    } catch (e) {
+      return;
+    }
+    names = names.map((l) => l.trim()).filter((n) => n !== this.firstSegment);
+    if (!this.firstSegment && names.length) {
+      this.firstSegment = names[0];
+      return;
+    }
+    if (names.length < 2) return;
+    const recent = names.slice(-2);
+    let ok = false;
+    for (const n of recent) {
+      try {
+        if (encoder.hasSps(fs.readFileSync(path.join(this.streamDir, n)))) ok = true;
+      } catch (e) {
+        return; // segmento apagado no meio da leitura: confere no próximo segundo
+      }
+    }
+    this.spsChecked = true;
+    if (ok) {
+      this.log.info(`stream ao vivo com SPS/PPS em cada segmento (${this.encoder})`);
+      return;
+    }
+    if (this.encoder !== 'h264_v4l2m2m') {
+      this.log.warn(`os segmentos do stream ao vivo saem sem SPS/PPS (${this.encoder}); o navegador pode não abrir o vídeo`);
+      return;
+    }
+    this.log.warn('o encoder por hardware não repete o SPS/PPS: o navegador não abriria o vídeo. Mudando o stream para software (libx264)');
+    encoder.markBroken('h264_v4l2m2m');
+    this.emit('notice', {
+      channel: this.cfg.id,
+      channelIndex: this.cfg.index,
+      channelName: this.cfg.name,
+      type: 'stream',
+      active: false,
+      message: 'Stream ao vivo passou para codificação por software',
+      detail: 'o encoder por hardware do Pi não repetia o SPS/PPS e o vídeo não abria no navegador',
+    });
+    this.encoder = 'libx264';
+    this.setStreamWidth();
+    this.spsChecked = false;
+    this.firstSegment = null;
+    this.streamKill = true;
+    this.kill();
+  }
+
   // Chamado 1x por segundo: watchdog de entrada e alarme de "sem sinal".
   tick(now = Date.now()) {
     const fps = (this.frameCount * 1000) / Math.max(1, now - this.fpsWindowStart);
@@ -407,6 +470,7 @@ class Channel extends EventEmitter {
         playlistAge = now - fs.statSync(path.join(this.streamDir, 'index.m3u8')).mtimeMs;
       } catch (e) {}
       this.streamReady = playlistAge < Math.max(6000, this.cfg.stream.segmentSeconds * 4000);
+      if (this.streamReady) this.checkSps();
     }
 
     const c = this.cfg;
