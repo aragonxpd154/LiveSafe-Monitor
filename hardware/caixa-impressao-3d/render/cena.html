@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body><script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const q = new URLSearchParams(location.search);
+const W = +q.get("w") || 1600, H = +q.get("h") || 1100;
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const s = new THREE.Scene();
+s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new THREE.PerspectiveCamera(+q.get("fov") || 30, W / H, 1, 5000);
+cam.up.set(0, 0, 1);
+const [px, py, pz, tx, ty, tz] = q.get("cam").split(",").map(Number);
+cam.position.set(px, py, pz); cam.lookAt(tx, ty, tz);
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(tx - 250, ty - 350, 600); sun.target.position.set(tx, ty, 0);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -400, right: 400, top: 400, bottom: -400, near: 1, far: 2000 });
+sun.shadow.bias = -0.0005; s.add(sun, sun.target, new THREE.HemisphereLight(0xffffff, 0x8890a0, 0.6));
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.22 }));
+chao.receiveShadow = true; chao.position.z = -0.05; s.add(chao);
+new GLTFLoader().load(q.get("glb"), (g) => {
+  g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true;
+    const m = o.material; if (m) { m.side = THREE.DoubleSide; if (m.name === "") {} } } });
+  s.add(g.scene); r.render(s, cam); window.__pronto = true;
+});
+</script></body></html>

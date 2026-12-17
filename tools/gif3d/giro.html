@@ -1,0 +1,62 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body><script type="module">
+// Giro 360° de um modelo GLB (eixo Z para cima), para os GIFs do README.
+// ?glb=...&w=&h=&elev=graus&zoom=&dx=&dy= (fração da tela)&tampa=mm (sobe as peças "sobe-*" no meio do giro)&led=1 (LED verde aceso)
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const q = new URLSearchParams(location.search);
+const W = +q.get("w") || 1200, H = +q.get("h") || 675, ELEV = (+q.get("elev") || 26) * Math.PI / 180;
+const TAMPA = +q.get("tampa") || 0, ZOOM = +q.get("zoom") || 1, DX = +q.get("dx") || 0, DY = +q.get("dy") || 0;
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const s = new THREE.Scene();
+s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new THREE.PerspectiveCamera(28, W / H, 1, 5000); cam.up.set(0, 0, 1);
+cam.setViewOffset(W, H, -DX * W, -DY * H, W, H);   // empurra o modelo para a direita/baixo (o título fica à esquerda)
+const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(-160, -220, 420);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6;
+Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 1, far: 1500 });
+sun.shadow.bias = -0.0004;
+const rim = new THREE.DirectionalLight(0x9fe8c4, 1.1); rim.position.set(220, 260, 160);
+s.add(sun, rim, new THREE.HemisphereLight(0xffffff, 0x5a6878, 0.55));
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.ShadowMaterial({ opacity: 0.38 }));
+chao.receiveShadow = true; s.add(chao);
+const giro = new THREE.Group(); s.add(giro);
+let sobe = [], base = 0;
+new GLTFLoader().load(q.get("glb"), (g) => {
+  const m = g.scene, caixa = new THREE.Box3().setFromObject(m), tam = caixa.getSize(new THREE.Vector3());
+  const k = 200 / Math.max(tam.x, tam.y), c = caixa.getCenter(new THREE.Vector3());
+  m.scale.setScalar(k); m.position.set(-c.x * k, -c.y * k, -caixa.min.z * k);
+  m.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = o.receiveShadow = true;
+    const mat = o.material; if (mat) mat.side = THREE.DoubleSide;
+    if (q.get("led") && mat && mat.color && mat.color.g > 0.4 && mat.color.r < 0.25 && mat.color.b < 0.35) {
+      mat.emissive = new THREE.Color(0x3cff8c); mat.emissiveIntensity = 2.2;
+    }
+    if (/^sobe/.test(o.name) || (o.parent && /^sobe/.test(o.parent.name))) sobe.push(o);
+  });
+  sobe = [...new Set(sobe)]; base = sobe.map((o) => o.position.z);
+  giro.add(m);
+  const alto = tam.z * k + TAMPA * k, raio = Math.hypot(100, Math.min(tam.x, tam.y) * k / 2, alto / 2);
+  const d = raio / Math.sin(14 * Math.PI / 180) * 1.02 / ZOOM;
+  cam.position.set(0, -d * Math.cos(ELEV), alto * 0.42 + d * Math.sin(ELEV));
+  cam.lookAt(0, 0, alto * 0.42 - (TAMPA ? 8 : 0));
+  window.__k = k; window.__pronto = true;
+});
+const suave = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+window.__quadro = (i, n) => {
+  const t = i / n;
+  giro.rotation.z = -Math.PI / 5 + t * 2 * Math.PI;
+  if (TAMPA) {     // fechada, abre, fica aberta, fecha
+    const a = suave((t - 0.30) / 0.14) - suave((t - 0.80) / 0.14);
+    sobe.forEach((o, j) => { o.position.z = base[j] + a * TAMPA / (o.parent ? o.parent.getWorldScale(new THREE.Vector3()).z : 1); });
+  }
+  r.render(s, cam);
+  return r.domElement.toDataURL("image/png");
+};
+</script></body></html>

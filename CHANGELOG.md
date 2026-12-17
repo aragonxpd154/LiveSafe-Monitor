@@ -1,5 +1,22 @@
 # Changelog — LiveSafe
 
+## Caixa para impressora 3D
+
+### 2.0 (2026-12-17)
+
+- Frente: chave gangorra KCD1-101 (LIGA), LED de ligado de 5 mm e USB-C fêmea de painel com travas de pressão
+  (parede afinada para 1,6 mm em volta do recorte).
+- Traseira: entrada DC IN em jack P4 de painel, ao lado do HDMI faceado e do keystone RJ45.
+- Berço com abraçadeiras para a placa de alimentação (ex.: módulo buck LM2596) ao lado do Pi; caixa passa a
+  163 × 98 × 40 mm. O Pi é alimentado pelos pinos 2, 4 e 6 do GPIO, depois da chave.
+- Gravações só com o nome LiveSafe (tampa, fundo e traseira).
+
+### 1.0 (2026-12-17)
+
+- Caixa para Raspberry Pi 4 + conversor HDMI USB (MS2109) espetado, HDMI faceado na traseira, keystone RJ45,
+  ventoinha de 40 mm na tampa, impressão sem suporte em mesa de 220 × 220 mm. Gerada por código
+  (`gerar_caixa.py`, manifold3d) com conferência de interferência e imagens renderizadas.
+
 ## LiveSafe Lite
 
 ### 1.0 (2026-11-30) — primeira revisão, não fabricada
@@ -31,6 +48,10 @@
 
 ## Software
 
+- **5.2.0 (2026-12-17)** — versão estável. Junta o software 5.1.2 (player ao vivo com o encoder por hardware do
+  Pi) com a caixa para impressora 3D 2.0. README novo: faixa de topo, selos, atalhos e a seção "Hardware em 3D"
+  com GIFs animados da caixa, da Placa LiveSafe e da LiveSafe Lite (`tools/gif3d/`). O workflow de release passa
+  a anexar os pacotes também quando a release é criada pelo site do GitHub.
 - **5.1.2 (2026-12-17)** — corrige a 5.1.1 no Raspberry Pi OS com ffmpeg 7: com o SPS/PPS repetido em buffer
   separado (o ffmpeg pede `HEADER_MODE_SEPARATE`), cada cabeçalho saía com o mesmo horário do quadro seguinte e o
   muxer HLS parava com "Conversion failed!" (código 234) poucos segundos depois de começar; a placa de captura

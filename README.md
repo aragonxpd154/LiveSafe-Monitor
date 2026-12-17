@@ -1,17 +1,61 @@
-# LiveSafe Monitor
+<a name="topo"></a>
+<p align="center">
+  <img src="docs/imagens/readme/banner.png" alt="LiveSafe Monitor: monitoração de vídeo e áudio para TV e rádio no Raspberry Pi" width="100%">
+</p>
+
+<p align="center">
+  <img alt="Versão 5.2.0" src="https://img.shields.io/badge/vers%C3%A3o-5.2.0-34c27a?labelColor=1a2129&style=flat-square">
+  <img alt="Raspberry Pi 4" src="https://img.shields.io/badge/Raspberry%20Pi-4%20%C2%B7%20CM4-c51a4a?logo=raspberrypi&logoColor=white&labelColor=1a2129&style=flat-square">
+  <img alt="Node.js 18 ou mais novo" src="https://img.shields.io/badge/Node.js-%E2%89%A5%2018-5fa04e?logo=nodedotjs&logoColor=white&labelColor=1a2129&style=flat-square">
+  <img alt="SNMP v1 e v2c" src="https://img.shields.io/badge/SNMP-v1%20%C2%B7%20v2c-f0a53a?labelColor=1a2129&style=flat-square">
+  <img alt="Licença do software: MIT" src="https://img.shields.io/badge/software-MIT-8b99a7?labelColor=1a2129&style=flat-square">
+  <img alt="Licença do hardware: CERN-OHL-S-2.0" src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-8b99a7?labelColor=1a2129&style=flat-square">
+</p>
+
+<p align="center">
+  <a href="#o-que-ele-detecta"><b>Recursos</b></a> ·
+  <a href="#instalação"><b>Instalação</b></a> ·
+  <a href="#hardware-em-3d"><b>Hardware</b></a> ·
+  <a href="#caixa-para-impressora-3d"><b>Caixa 3D</b></a> ·
+  <a href="#snmp"><b>SNMP</b></a> ·
+  <a href="#api"><b>API</b></a> ·
+  <a href="#problemas-comuns"><b>Problemas comuns</b></a>
+</p>
+
+<br>
 
 Monitoração de sinal de TV e rádio para rodar em Raspberry Pi. Cada Pi fica num abrigo, recebe o sinal do receptor por uma placa de captura HDMI-USB, detecta falhas sozinho e manda trap SNMP. Um servidor LiveSafe central reúne todos os Pis numa tela só e redistribui o vídeo ao vivo de cada local pelo navegador, com um player parecido com o do YouTube.
 
-![Servidor central com dois abrigos](image/central.png)
+<p align="center">
+  <img src="image/central.png" alt="Servidor central com dois abrigos" width="100%">
+</p>
 
-> **Novo: Placa LiveSafe.** O repositório agora traz também o hardware próprio do LiveSafe — uma placa com
-> Raspberry Pi CM4 que recebe **RF ISDB-Tb, HDMI e ASI** direto, sem receptor e sem placa de captura USB, com
-> relés e entradas para a remota do abrigo. Esquemático, PCB de 4 camadas e arquivos prontos para a JLCPCB.
-> Veja [Placa LiveSafe](#placa-livesafe-hardware).
->
-> **Novo: LiveSafe Lite.** A versão econômica: uma placa de 65 × 56 mm que encaixa no GPIO do Raspberry Pi 4,
-> com captura HDMI interna (módulo TC358743 no conector CAMERA), entrada de 12 V, LEDs de painel e ventoinha —
-> **só componentes de furo passante**, de loja de eletrônica comum. Veja [LiveSafe Lite](#livesafe-lite-hardware-econômico).
+## Hardware em 3D
+
+<p align="center">
+  <a href="#caixa-para-impressora-3d"><img src="docs/imagens/readme/caixa-3d.gif" alt="Caixa LiveSafe para impressora 3D girando, com a tampa abrindo" width="100%"></a>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><a href="#placa-livesafe-hardware"><img src="docs/imagens/readme/placa-3d.gif" alt="Placa LiveSafe completa girando em 3D" width="100%"></a></td>
+    <td width="50%"><a href="#livesafe-lite-hardware-econômico"><img src="docs/imagens/readme/lite-3d.gif" alt="LiveSafe Lite girando em 3D" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Placa LiveSafe</b><br><sub>CM4 com RF ISDB-Tb, HDMI e ASI direto na placa</sub></td>
+    <td align="center"><b>LiveSafe Lite</b><br><sub>HAT do Pi 4 com HDMI interno, só furo passante</sub></td>
+  </tr>
+</table>
+
+O mesmo software roda em três montagens:
+
+| | Pi 4 + placa HDMI-USB | LiveSafe Lite | Placa LiveSafe |
+|---|:---:|:---:|:---:|
+| **Entrada de sinal** | HDMI (placa USB MS2109) | HDMI interno (TC358743) | RF ISDB-Tb, HDMI e ASI |
+| **Alimentação** | 5 V (P4 ou USB-C na caixa) | 12 V | 12 V |
+| **Extras** | caixa para impressora 3D | LEDs de painel, ventoinha | relés, entradas, RTC, ventoinha |
+| **Situação** | ✅ em uso | ⏳ revisão 1.0, a fabricar | ⏳ revisão 1.0, a fabricar |
+| **Detalhes** | [Caixa 3D](#caixa-para-impressora-3d) | [LiveSafe Lite](#livesafe-lite-hardware-econômico) | [Placa LiveSafe](#placa-livesafe-hardware) |
 
 ## O que ele detecta
 
@@ -289,6 +333,25 @@ sudo systemctl start livesafe
 
 Gera um sinal em loop com trechos de imagem normal, congelada, preta e silêncio. Aponte um canal para `udp://127.0.0.1:5000` e acompanhe os alarmes. Parar o script testa o "sem sinal". Testes automáticos: `npm test`.
 
+## Caixa para impressora 3D
+
+<p align="center">
+<img alt="Caixa LiveSafe impressa em 3D" src="hardware/caixa-impressao-3d/imagens/caixa-frente.png" width="49%">
+<img alt="Traseira da caixa" src="hardware/caixa-impressao-3d/imagens/caixa-traseira.png" width="49%">
+</p>
+
+Caixa de 163 × 98 × 40 mm para o **Raspberry Pi 4 com o conversor HDMI → USB** espetado nele. Ela imprime numa
+mesa de 220 × 220 mm, sem suporte:
+- **Traseira:** o HDMI fica faceado com a parede (por fora só aparece a boca do HDMI e o cabo), o RJ45 entra num
+  keystone e a alimentação entra num jack P4 (DC IN).
+- **Frente:** chave LIGA (gangorra KCD1-101), LED de ligado e entrada USB-C 5 V.
+- **Tampa:** ventoinha de 40 mm sobre o processador.
+- **Dentro:** berço para a placa de alimentação e túnel de abraçadeira para o conversor HDMI.
+- **Nome:** LiveSafe gravado na tampa, no fundo e na traseira.
+
+STL, lista de compras, montagem e as medidas a conferir antes de imprimir estão em
+[`hardware/caixa-impressao-3d/`](hardware/caixa-impressao-3d/README.md).
+
 ## LiveSafe Lite (hardware econômico)
 
 <p align="center">
@@ -434,8 +497,9 @@ scripts/        descoberta de placas, sinal de teste e geração dos pacotes
 legacy/         versões 1 a 4, só para consulta
 
 hardware/       Placa LiveSafe e LiveSafe Lite: projetos KiCad, esquemas em PDF e arquivos de fabricação
+hardware/caixa-impressao-3d/   caixa para impressora 3D: gerador (Python), STL, imagens e montagem
 docs/           documentação da placa (01 a 08), da Lite (09), imagens e visualizador 3D
-tools/          gerador da placa por código (KiCad + Freerouting) e scripts das imagens
+tools/          gerador da placa por código (KiCad + Freerouting) e scripts das imagens; gif3d/ = GIFs do README
 ref/            pinagens conferidas nos datasheets e referências de terceiros
 ```
 
@@ -443,7 +507,8 @@ ref/            pinagens conferidas nos datasheets e referências de terceiros
 
 A versão 5 reescreve o projeto. As versões anteriores dependiam de uma aba do navegador aberta (v1/v2) ou do Windows com DirectShow (v3), e o painel vinha de outro projeto, com bibliotecas carregadas de CDNs que já saíram do ar. O código antigo está em [`legacy/`](legacy/), sem os executáveis do ffmpeg para Windows que ocupavam cerca de 500 MB do repositório.
 
-Em dezembro de 2026, as versões 5.1.1 e 5.1.2 fizeram o player ao vivo abrir com o encoder por hardware do Pi
+A **5.2.0** (dezembro de 2026) é a versão estável que fecha esta etapa: caixa para impressora 3D com entrada P4 e
+USB-C, LED de ligado e chave LIGA, imagens 3D animadas do hardware e o README novo. Antes dela, as versões 5.1.1 e 5.1.2 fizeram o player ao vivo abrir com o encoder por hardware do Pi
 (ver [Problemas comuns](#problemas-comuns)). Em novembro de 2026 entraram a **Placa LiveSafe** (revisão 1.0 do hardware) e a **LiveSafe Lite** (versão
 econômica, só furo passante), com o software 5.1.0 — descritas acima e no [CHANGELOG](CHANGELOG.md).
 
@@ -459,3 +524,5 @@ econômica, só furo passante), com o software 5.1.0 — descritas acima e no [C
   [hardware/LICENSE](hardware/LICENSE). Partes de terceiros mantêm a licença original: circuito de referência
   do TC358743 e footprint do DF40 (Antmicro, Apache-2.0), footprint do CM4 (Raspberry Pi Ltd., projeto KiCad da
   placa CM4IO, CC BY 4.0), SDK do Si2183/Si2141 (Skyworks, Apache-2.0).
+
+<p align="right"><a href="#topo">↑ voltar ao topo</a></p>
