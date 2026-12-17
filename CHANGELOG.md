@@ -31,6 +31,12 @@
 
 ## Software
 
+- **5.1.2 (2026-12-17)** — corrige a 5.1.1 no Raspberry Pi OS com ffmpeg 7: com o SPS/PPS repetido em buffer
+  separado (o ffmpeg pede `HEADER_MODE_SEPARATE`), cada cabeçalho saía com o mesmo horário do quadro seguinte e o
+  muxer HLS parava com "Conversion failed!" (código 234) poucos segundos depois de começar; a placa de captura
+  parecia "desligar e ligar" a cada nova tentativa. O `sps-repetido` agora pede os cabeçalhos junto do quadro
+  (`JOINED_WITH_1ST_FRAME`). Se o ffmpeg ainda cair duas vezes logo no início com a entrada normal, o stream passa
+  sozinho para libx264. A detecção do ffmpeg no boot tem prazo maior e 3 tentativas.
 - **5.1.1 (2026-12-17)** — o player ao vivo abre com o encoder por hardware do Raspberry Pi. O bcm2835-codec
   não repetia o SPS/PPS (`REPEAT_SEQ_HEADER` = 0) e o ffmpeg não liga isso nem preenche o extradata, então só o
   primeiro segmento HLS tinha SPS/PPS e o navegador ficava girando sem imagem. Agora `deploy/pi/sps-repetido.c`

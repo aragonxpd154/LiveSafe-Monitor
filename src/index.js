@@ -18,14 +18,18 @@ const { logger, setLevel } = require('./log');
 const VERSION = require('../package.json').version;
 const log = logger('livesafe');
 
+// No boot o Pi ainda está lendo o cartão e o 1º ffmpeg pode demorar: tenta 3 vezes, com prazo folgado.
 function ffmpegMajor(bin) {
-  try {
-    const out = execFileSync(bin, ['-hide_banner', '-version'], { encoding: 'utf8', timeout: 5000 });
-    const m = out.match(/ffmpeg version n?(\d+)\./);
-    return m ? Number(m[1]) : 99; // builds "git-..." são recentes
-  } catch (e) {
-    return null;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const out = execFileSync(bin, ['-hide_banner', '-version'], { encoding: 'utf8', timeout: 20000 });
+      const m = out.match(/ffmpeg version n?(\d+)\./);
+      return m ? Number(m[1]) : 99; // builds "git-..." são recentes
+    } catch (e) {
+      if (e.code === 'ENOENT') return null;
+    }
   }
+  return null;
 }
 
 async function main() {

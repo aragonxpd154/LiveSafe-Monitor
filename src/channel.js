@@ -269,6 +269,10 @@ class Channel extends EventEmitter {
       return;
     }
     const ranMs = Date.now() - this.startedAt;
+    if (this.hardwareStreamFailed(code, ranMs)) {
+      // Troca o encoder e tenta de novo na hora, sem esperar o backoff.
+      this.backoff = this.cfg.restart.minSeconds * 1000;
+    }
     // Se rodou estável por 60 s, o próximo erro volta a tentar rápido.
     if (wasRunning && ranMs > 60000) this.backoff = this.cfg.restart.minSeconds * 1000;
     const wait = this.backoff;
@@ -455,6 +459,34 @@ class Channel extends EventEmitter {
     this.firstSegment = null;
     this.streamKill = true;
     this.kill();
+  }
+
+  // A entrada entregou dados, mas o ffmpeg morreu logo com erro e o encoder é o do hardware: depois de
+  // duas vezes seguidas, o stream passa para libx264 (a entrada não tem culpa, então o encoder é o suspeito).
+  hardwareStreamFailed(code, ranMs) {
+    if (this.encoder !== 'h264_v4l2m2m' || !this.cfg.video || !this.streamOn) return false;
+    if (!this.firstDataAt || code === 0 || code === null || ranMs > 30000 || this.streamKill) {
+      this.hwEarlyFails = 0;
+      return false;
+    }
+    this.hwEarlyFails = (this.hwEarlyFails || 0) + 1;
+    if (this.hwEarlyFails < 2) return false;
+    this.log.warn(`o ffmpeg caiu ${this.hwEarlyFails} vezes logo depois de começar, com a entrada normal (${this.lastError || 'código ' + code}); mudando o stream para software (libx264)`);
+    encoder.markBroken('h264_v4l2m2m');
+    this.emit('notice', {
+      channel: this.cfg.id,
+      channelIndex: this.cfg.index,
+      channelName: this.cfg.name,
+      type: 'stream',
+      active: false,
+      message: 'Stream ao vivo passou para codificação por software',
+      detail: `o encoder por hardware do Pi derrubava a captura (${this.lastError || 'código ' + code})`,
+    });
+    this.encoder = 'libx264';
+    this.setStreamWidth();
+    this.spsChecked = false;
+    this.hwEarlyFails = 0;
+    return true;
   }
 
   // Chamado 1x por segundo: watchdog de entrada e alarme de "sem sinal".

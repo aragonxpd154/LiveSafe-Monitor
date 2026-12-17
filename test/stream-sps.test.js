@@ -75,3 +75,23 @@ test('segmentos com SPS/PPS: o encoder continua o mesmo', () => {
   assert.strictEqual(killed(), 0);
   fs.rmSync(base, { recursive: true });
 });
+
+test('ffmpeg caindo logo depois de começar, com a entrada normal: passa o stream para libx264', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'hls-'));
+  const { ch } = canal(base, 'h264_v4l2m2m');
+  ch.firstDataAt = Date.now();
+  assert.strictEqual(ch.hardwareStreamFailed(234, 3000), false); // 1ª queda: ainda tenta o hardware
+  assert.strictEqual(ch.encoder, 'h264_v4l2m2m');
+  assert.strictEqual(ch.hardwareStreamFailed(234, 3000), true);
+  assert.strictEqual(ch.encoder, 'libx264');
+  fs.rmSync(base, { recursive: true });
+});
+
+test('sem dados da entrada (placa fora, sem sinal), a culpa não é do encoder', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'hls-'));
+  const { ch } = canal(base, 'h264_v4l2m2m');
+  ch.firstDataAt = 0;
+  for (let i = 0; i < 4; i++) assert.strictEqual(ch.hardwareStreamFailed(240, 2000), false);
+  assert.strictEqual(ch.encoder, 'h264_v4l2m2m');
+  fs.rmSync(base, { recursive: true });
+});

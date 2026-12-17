@@ -251,9 +251,14 @@ snmpwalk -v2c -c public <ip-do-pi>:1161 1.3.6.1.4.1.53864
 
 **O player fica girando, sem imagem, e "Resolução" mostra "—".** Era o encoder por hardware do Raspberry Pi
 (`h264_v4l2m2m`): ele não repete o SPS/PPS e o navegador que entra no meio do ao vivo não consegue montar o
-vídeo. Desde a versão 5.1.1 o LiveSafe liga essa repetição dentro do ffmpeg (`deploy/pi/sps-repetido.c`) e
-confere os segmentos; se ainda faltar, passa o stream para codificação por software (libx264, até 854 px de
+vídeo. Desde a versão 5.1.2 o LiveSafe liga essa repetição dentro do ffmpeg (`deploy/pi/sps-repetido.c`),
+com os cabeçalhos junto de cada quadro-chave, e confere os segmentos. Se ainda faltar SPS/PPS, ou se o ffmpeg
+cair logo no início com a entrada normal, passa o stream para codificação por software (libx264, até 854 px de
 largura) e registra "Stream ao vivo passou para codificação por software" nas ocorrências.
+
+**"Conversion failed!" a cada poucos segundos e a placa de captura "desligando e ligando".** Era a versão 5.1.1
+no ffmpeg 7: atualize para a 5.1.2 ou mais nova. A luz da placa apaga e acende a cada nova tentativa do ffmpeg;
+uma queda de verdade do USB aparece no `dmesg` como `USB disconnect`.
 
 **Áudio em −∞ dBFS e alarme de silêncio com a imagem normal.** −∞ quer dizer que a placa de captura entrega
 zeros. As causas mais comuns, nesta ordem:
@@ -438,7 +443,7 @@ ref/            pinagens conferidas nos datasheets e referências de terceiros
 
 A versão 5 reescreve o projeto. As versões anteriores dependiam de uma aba do navegador aberta (v1/v2) ou do Windows com DirectShow (v3), e o painel vinha de outro projeto, com bibliotecas carregadas de CDNs que já saíram do ar. O código antigo está em [`legacy/`](legacy/), sem os executáveis do ffmpeg para Windows que ocupavam cerca de 500 MB do repositório.
 
-Em dezembro de 2026, a versão 5.1.1 fez o player ao vivo abrir com o encoder por hardware do Pi
+Em dezembro de 2026, as versões 5.1.1 e 5.1.2 fizeram o player ao vivo abrir com o encoder por hardware do Pi
 (ver [Problemas comuns](#problemas-comuns)). Em novembro de 2026 entraram a **Placa LiveSafe** (revisão 1.0 do hardware) e a **LiveSafe Lite** (versão
 econômica, só furo passante), com o software 5.1.0 — descritas acima e no [CHANGELOG](CHANGELOG.md).
 

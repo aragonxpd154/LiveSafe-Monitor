@@ -9,9 +9,13 @@
  * (hls.js) nunca consegue montar o vídeo: o player fica girando, sem resolução e com o buffer vazio.
  *
  * Como: é carregado no ffmpeg com LD_PRELOAD. Quando o ffmpeg configura o encoder (VIDIOC_S_EXT_CTRLS da
- * classe MPEG com HEADER_MODE), liga também REPEAT_SEQ_HEADER no mesmo descritor. Os controles do
- * bcm2835-codec valem por contexto aberto, então isso precisa ser feito dentro do próprio ffmpeg.
- * Em qualquer outro dispositivo ou chamada, não faz nada.
+ * classe MPEG com HEADER_MODE):
+ *   - troca o HEADER_MODE pedido pelo ffmpeg (SEPARATE) por JOINED_WITH_1ST_FRAME. Separado, cada SPS/PPS
+ *     repetido sairia num buffer próprio com o mesmo horário do quadro seguinte, e o muxer HLS do ffmpeg
+ *     pararia com "non monotonically increasing dts" / Conversion failed;
+ *   - liga REPEAT_SEQ_HEADER no mesmo descritor.
+ * Os controles do bcm2835-codec valem por contexto aberto, então isso precisa ser feito dentro do próprio
+ * ffmpeg. Em qualquer outro dispositivo ou chamada, não faz nada.
  *
  * Compilar: deploy/pi/compilar-sps.sh (gera sps-repetido-arm64.so e sps-repetido-armhf.so)
  */
@@ -25,17 +29,29 @@
 
 typedef int (*ioctl_fn)(int, unsigned long, ...);
 
-static void repete_sps(ioctl_fn real, int fd, unsigned long request, void *arg)
+/* Devolve 1 quando tratou a chamada (HEADER_MODE do encoder) e já guardou o resultado em *ret. */
+static int repete_sps(ioctl_fn real, int fd, unsigned long request, void *arg, int *ret)
 {
     if (request != VIDIOC_S_EXT_CTRLS || !arg || !real)
-        return;
+        return 0;
     const struct v4l2_ext_controls *c = arg;
-    if (c->ctrl_class == V4L2_CTRL_CLASS_MPEG && c->count >= 1 && c->controls &&
-        c->controls[0].id == V4L2_CID_MPEG_VIDEO_HEADER_MODE) {
+    if (c->ctrl_class != V4L2_CTRL_CLASS_MPEG || c->count != 1 || !c->controls ||
+        c->controls[0].id != V4L2_CID_MPEG_VIDEO_HEADER_MODE)
+        return 0;
+
+    struct v4l2_ext_control modo = c->controls[0];
+    struct v4l2_ext_controls set = *c;
+    modo.value = V4L2_MPEG_VIDEO_HEADER_MODE_JOINED_WITH_1ST_FRAME;
+    set.controls = &modo;
+    *ret = real(fd, VIDIOC_S_EXT_CTRLS, &set);
+    if (*ret < 0) /* encoder sem esse modo: segue com o pedido original e sem repetir (o LiveSafe confere) */
+        *ret = real(fd, request, arg);
+    else {
         struct v4l2_ext_control rep = { .id = V4L2_CID_MPEG_VIDEO_REPEAT_SEQ_HEADER, .value = 1 };
-        struct v4l2_ext_controls set = { .ctrl_class = V4L2_CTRL_CLASS_MPEG, .count = 1, .controls = &rep };
-        real(fd, VIDIOC_S_EXT_CTRLS, &set); /* erro ignorado: encoder sem esse controle segue como antes */
+        struct v4l2_ext_controls r = { .ctrl_class = V4L2_CTRL_CLASS_MPEG, .count = 1, .controls = &rep };
+        real(fd, VIDIOC_S_EXT_CTRLS, &r);
     }
+    return 1;
 }
 
 #define EMBRULHO(nome)                                                  \
@@ -51,7 +67,9 @@ static void repete_sps(ioctl_fn real, int fd, unsigned long request, void *arg)
             real = (ioctl_fn)dlsym(RTLD_NEXT, #nome);                   \
         if (!real)                                                      \
             return -1;                                                  \
-        repete_sps(real, fd, request, arg);                             \
+        int ret;                                                        \
+        if (repete_sps(real, fd, request, arg, &ret))                   \
+            return ret;                                                 \
         return real(fd, request, arg);                                  \
     }
 
